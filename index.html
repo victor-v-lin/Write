@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<!-- Write by vLin. Copyright (c) 2026 vLin. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Write</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="A quiet, fast place for your notes. By vLin.">
+<meta name="author" content="vLin">
+<meta name="copyright" content="© 2026 vLin. All rights reserved.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Write">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Write">
+<meta property="og:description" content="A quiet, fast place for your notes.">
+<meta property="og:image" content="https://victor-v-lin.github.io/Write/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Set the theme before first paint so there is no flash. */
+(()=>{let t='auto';try{t=localStorage.getItem('write.theme')||'auto'}catch{}
+const d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+document.documentElement.dataset.theme=d?'dark':'light'})()
+</script>
+<style>
+:root{--bg:#fff;--side:#f6f7fa;--fill:#eaecf2;--line:rgba(30,40,70,.12);--text:#12141a;--muted:#636977;--accent:#2f5bea;--on:#fff;--tint:rgba(47,91,234,.1);--red:#c9182b;--sheet:#fff;--y:#ffe066;--g:#b5ecae;--b:#b3d6ff;--p:#ffc4da;color-scheme:light}
+[data-theme=dark]{--bg:#000;--side:#0c0d10;--fill:#1d1f25;--line:rgba(150,165,205,.18);--text:#f3f4f7;--muted:#969cab;--accent:#7d9fff;--on:#050914;--tint:rgba(125,159,255,.16);--red:#ff6b6b;--sheet:#15171b;--y:#6e5a00;--g:#1f5a2c;--b:#1c4a80;--p:#7a2a4c;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--muted);flex:none}
+.ib.on{color:var(--accent)}
+#app{position:fixed;top:var(--top,0px);left:0;right:0;height:var(--vh,100dvh);display:grid;grid-template-columns:minmax(0,1fr)}
+
+/* list */
+#list{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--side);padding-top:env(safe-area-inset-top)}
+#list header{display:flex;align-items:center;padding:8px 8px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:20px;letter-spacing:-.02em;flex:1}
+.brand svg{width:30px;height:30px;border-radius:8px;stroke-width:20}
+#q{margin:8px 16px 10px;height:40px;padding:0 14px;border-radius:12px;background:var(--fill);font-size:16px;-webkit-appearance:none;outline-offset:-2px}
+#q::placeholder,#title::placeholder{color:var(--muted);opacity:1}
+#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 10px;flex:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:550;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chips button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#chips .add{color:var(--accent);background:none;padding:0 8px}
+#rows{flex:1;overflow-y:auto;padding:0 8px 110px;overscroll-behavior:contain}
+#rows h2{font-size:13px;font-weight:600;color:var(--muted);padding:12px 10px 4px}
+.row{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 68px}
+.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row span{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row time{color:var(--text);opacity:.75;margin-right:8px}
+.empty{padding:22vh 24px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:4px}
+#status{position:absolute;left:0;bottom:0;min-height:44px;padding:0 20px;margin-bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;color:var(--muted);max-width:calc(100% - 90px);text-align:left}
+#list::after{content:"";position:absolute;inset:auto 0 0;height:100px;background:linear-gradient(transparent,var(--side) 65%);pointer-events:none}
+#status,#new{z-index:1}
+#new{position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--accent);color:var(--on);display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,120,.28)}
+#new:active{transform:scale(.95)}
+
+/* editor */
+#edit{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--bg);padding-top:env(safe-area-inset-top);position:relative}
+#edit header{display:flex;align-items:center;padding:4px 8px;min-height:52px}
+#folderBtn{font-size:14px;color:var(--muted);min-height:44px;padding:0 6px;margin-right:auto;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 22px 40vh;cursor:text}
+#page>*{display:block;width:100%;max-width:700px;margin:0 auto;outline:0}
+#title,#ed{caret-color:var(--accent)}
+#title{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.022em;resize:none;overflow:hidden;margin-bottom:10px;text-wrap:pretty}
+#ed{font-size:17px;line-height:1.6;min-height:50vh;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#ed.blank::before{content:"Start writing";color:var(--muted);position:absolute;pointer-events:none}
+#ed ul,#ed ol{padding-left:26px;margin:4px 0}
+#ed li{margin:3px 0}
+#ed li::marker{color:var(--accent)}
+#ed a{color:var(--accent)}
+#ed ul.check{list-style:none;padding-left:0}
+#ed ul.check>li{position:relative;padding-left:34px}
+#ed ul.check>li::before{content:"";position:absolute;left:2px;top:.2em;width:20px;height:20px;border-radius:7px;border:1.8px solid var(--muted);cursor:pointer}
+#ed ul.check>li[data-done]{color:var(--muted);text-decoration:line-through}
+#ed ul.check>li[data-done]::before{background:var(--accent);border-color:var(--accent)}
+#ed ul.check>li[data-done]::after{content:"";position:absolute;left:9px;top:calc(.2em + 4px);width:5px;height:9px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(42deg);pointer-events:none}
+#ed [style*="background-color"]{border-radius:3px;color:inherit}
+#ed [style*="255, 224, 102"]{background-color:var(--y)!important}
+#ed [style*="181, 236, 174"]{background-color:var(--g)!important}
+#ed [style*="179, 214, 255"]{background-color:var(--b)!important}
+#ed [style*="255, 196, 218"]{background-color:var(--p)!important}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;padding:4px;border-radius:18px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 6px 24px rgba(10,20,60,.14);z-index:2;max-width:calc(100% - 16px)}
+#bar button{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:18px;flex:0 1 44px;min-width:0}
+#bar button.on{background:var(--tint);color:var(--accent)}
+#hl{display:contents}
+#hl i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
+#hl button.on i{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent)}
+#none{display:none}
+
+/* sheets */
+dialog{margin:auto auto 0;bottom:var(--kb,0px);width:100%;max-width:100%;max-height:calc(var(--vh,100dvh)*.9);border:0;border-radius:24px 24px 0 0;background:var(--sheet);color:var(--text);padding:8px 16px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto;outline:0}
+dialog::backdrop{background:rgba(5,8,18,.45)}
+dialog[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(28px);opacity:0}}
+.sh{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.sh h2{font-size:19px;letter-spacing:-.01em}
+.grp{background:var(--fill);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;text-align:left;text-decoration:none;color:inherit;outline-offset:-2px}
+.it+.it{border-top:1px solid var(--line)}
+.it>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.it small,.note{display:block;font-size:13px;color:var(--muted)}
+.it svg{color:var(--accent)}
+.it.red,.it.red svg{color:var(--red)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:0 4px 6px}
+.note{margin:0 4px 14px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-size:14px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--sheet);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--accent);color:var(--on);font-weight:600;margin-bottom:8px}
+.btn.plain{background:var(--fill);color:var(--text)}
+.btn.red{background:var(--red);color:#fff}[data-theme=dark] .btn.red{color:#1a0000}
+.inp{width:100%;height:50px;border-radius:14px;background:var(--fill);padding:0 14px;margin-bottom:12px;font-size:16px}
+.legal{text-align:center;font-size:13px;color:var(--muted);padding-top:4px}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(max(90px,env(safe-area-inset-bottom)) + var(--kb,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:44px;display:flex;align-items:center;gap:14px;font-size:14px;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{font-weight:700;min-height:40px;text-decoration:underline}
+
+@media(max-width:799px){body.open #list{display:none}body.open #edit{display:flex}}
+@media(min-width:800px){
+#app{grid-template-columns:330px minmax(0,1fr)}
+#list{border-right:1px solid var(--line)}
+#edit{display:flex}#back{display:none}#folderBtn{margin-left:10px}
+.row.on{background:var(--tint)}
+@media(hover:hover){.row:not(.on):hover,.ib:hover,#bar button:not(.on):hover{background:var(--fill)}}
+#page{padding:4vh 48px 30vh}#title{font-size:34px}
+dialog{margin:auto;bottom:0;max-width:430px;border-radius:24px;padding-bottom:20px}
+body:not(.open) #edit>:not(#none){display:none}
+body:not(.open) #none{display:grid;place-items:center;flex:1;color:var(--muted)}
+}
+/* phones: the toolbar belongs to the keyboard, so it shows only while typing */
+@media(pointer:coarse){
+body:not(.typing) #bar{display:none}
+body.kb #bar{left:0;right:0;bottom:0;transform:none;max-width:none;justify-content:space-around;border-radius:0;border-width:1px 0 0;box-shadow:none;padding:2px 6px}
+body.dock #bar{position:static;order:0;transform:none;max-width:none;justify-content:space-around;border-radius:0;border-width:0 0 1px;box-shadow:none;padding:0 6px 4px;background:var(--bg)}
+body.dock #edit header{order:-1}body.dock #page{order:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="logo" viewBox="0 0 180 180"><rect width="180" height="180" fill="#0b0b0d" stroke="none"/><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></symbol>
+</defs></svg>
+<div id="app">
+<section id="list" aria-label="Notes">
+  <header><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Write</div>
+  <button class="ib" id="folderMenu" aria-label="Folder options" hidden><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+  <button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button></header>
+  <input id="q" type="search" placeholder="Search" aria-label="Search notes" autocomplete="off">
+  <div id="chips" role="group" aria-label="Folders"></div>
+  <div id="rows"></div>
+  <button id="status"></button>
+  <button id="new" aria-label="New note"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14" stroke-width="2.2"/></svg></button>
+</section>
+<section id="edit" aria-label="Editor">
+  <header>
+    <button class="ib" id="back" aria-label="Back to notes"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button id="folderBtn" aria-label="Move to folder"></button>
+    <button class="ib" id="pin" aria-label="Pin note"><svg viewBox="0 0 24 24"><path d="M9 4h6l-.7 6 3.2 3.5h-11L9.700 10zM12 13.500V20"/></svg></button>
+    <button class="ib" id="more" aria-label="Note options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+  </header>
+  <div id="page">
+    <textarea id="title" rows="1" placeholder="Title" aria-label="Title" enterkeyhint="next"></textarea>
+    <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div>
+  </div>
+  <div id="bar" role="toolbar" aria-label="Formatting"></div>
+  <div id="none">Pick a note, or start a new one.</div>
+</section>
+</div>
+<dialog id="dlg" tabindex="-1"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+/* ---------------------------------------------------------------
+   FIREBASE: web config for the shared vLin project. These values are
+   public by design; firestore.rules is what protects the notes.
+---------------------------------------------------------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
+  authDomain: "vlin-630d0.firebaseapp.com",
+  projectId: "vlin-630d0",
+  storageBucket: "vlin-630d0.firebasestorage.app",
+  messagingSenderId: "601965684490",
+  appId: "1:601965684490:web:d4094df4384f34b49ebcf3"
+};
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const APP_URL = 'https://victor-v-lin.github.io/Write/';
+const VERSION = '1.0';
+
+const $ = id => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.filter(k => k != null && k !== false)); return e;
+};
+const I = {
+  share: 'M12 15V4M8 7.500 12 3.500l4 4M5 12v7h14v-7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', folder: 'M4 7a1 1 0 0 1 1-1h4.500l2 2.500H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z',
+  copy: 'M9 9h11v11H9zM15 9V4H4v11h5', down: 'M12 4v11M8 11.500l4 4 4-4M5 20h14', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5s6.300 1.500 7 5', check: 'm5 12.500 4.500 4.500L19 7.500',
+  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', edit: 'M5 19l1-4L16.500 4.500l3 3L9 18z', back: 'M5 9h9a5 5 0 0 1 0 10H9M8.500 5.500 5 9l3.500 3.500', bul: 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01', chk: 'm3.500 6 1.500 1.500L8 4.500M12 6h8.500M3.500 16l1.500 1.500L8 14.500M12 16h8.500', hl: 'M8 14l-2.500 5h5L12 17M8 14l8-9.500 4 3.500-8 9zM4 21.500h16', x: 'M6 6l12 12M18 6 6 18', off: 'M5 19 19 5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'
+};
+const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', I[n]); s.append(p); return s; };
+const ls = { get(k) { try { return localStorage.getItem('write.' + k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem('write.' + k) : localStorage.setItem('write.' + k, v) } catch {} } };
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('');
+
+/* ---------- state + device storage (IndexedDB) ---------- */
+let scope = ls.get('scope') || 'local', items = new Map(), cursor = 0;
+let cur = null, folder = '', query = '', user = null, fb = null, sync = 'off', memoryOnly = false;
+let idb = null;
+const openDB = () => new Promise((ok, no) => {
+  const r = indexedDB.open('write', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: ['scope', 'id'] });
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+const tx = (mode, fn) => new Promise((ok, no) => {
+  if (!idb) return ok([]);
+  const t = idb.transaction('items', mode), r = fn(t.objectStore('items'));
+  t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error);
+});
+const range = s => IDBKeyRange.bound([s], [s, []]);
+const failed = () => { if (!memoryOnly) { memoryOnly = true; toast('This device is not saving notes. Check its free storage.'); } };
+const put = it => tx('readwrite', s => s.put({ ...it, scope })).catch(failed);
+const drop = id => tx('readwrite', s => s.delete([scope, id])).catch(failed);
+const loadScope = async () => {
+  items = new Map(); cursor = 0;
+  for (const it of await tx('readonly', s => s.getAll(range(scope))) || []) it.id === '__cursor' ? cursor = it.at : items.set(it.id, it);
+};
+/* keep other open tabs in step */
+const bc = 'BroadcastChannel' in self ? new BroadcastChannel('write') : null;
+const tell = it => bc?.postMessage({ scope, it });
+if (bc) bc.onmessage = ({ data: { scope: s, it } }) => {
+  if (s !== scope) return;
+  if (cur === it.id) flush();
+  const l = items.get(it.id);
+  if (l && (l.u > it.u || (l.u === it.u && !l.dirty))) return;
+  const shown = l && (l.title !== it.title || l.body !== it.body);
+  items.set(it.id, it); if (cur === it.id && shown) fill(); if (cur === it.id && (it.gone || it.trashed)) close(); render();
+};
+
+/* Every change goes through here. u only ever rises, so newer always wins. */
+function touch(it, patch, content) {
+  Object.assign(it, patch);
+  it.u = Math.max(Date.now(), (it.u || 0) + 1); it.dirty = 1;
+  if (content) it.m = Date.now();
+  if (it.gone && scope === 'local') { items.delete(it.id); drop(it.id); }
+  else { items.set(it.id, it); put(it); }
+  tell(it); schedulePush();
+}
+const live = k => [...items.values()].filter(i => i.k === k && !i.gone);
+const notes = () => live('n').filter(n => !n.trashed);
+const folders = () => live('f').sort((a, b) => a.name.localeCompare(b.name));
+const wipe = n => touch(n, { gone: true, title: '', body: '', name: '' });
+
+/* ---------- note HTML: allowlist, text, markdown ---------- */
+const HL = { y: 'rgb(255, 224, 102)', g: 'rgb(181, 236, 174)', b: 'rgb(179, 214, 255)', p: 'rgb(255, 196, 218)' };
+const HLN = { y: 'Yellow', g: 'Green', b: 'Blue', p: 'Pink' };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SKIP = /^(SCRIPT|STYLE|HEAD|TITLE|META|LINK|TEMPLATE|IFRAME|OBJECT|SVG|MATH|NOSCRIPT)$/i, BLOCK = /^(DIV|P|H[1-6]|SECTION|ARTICLE|BLOCKQUOTE|PRE|TR|HEADER|FOOTER|MAIN)$/;
+function clean(root) {
+  const walk = n => {
+    if (n.nodeType === 3) return esc(n.data);
+    if (n.nodeType !== 1 || SKIP.test(n.tagName)) return '';
+    const T = n.tagName, st = n.style || {}, inner = [...n.childNodes].map(walk).join('');
+    if (T === 'BR') return '<br>';
+    if (T === 'UL' || T === 'OL') return `<${T.toLowerCase()}${n.classList.contains('check') ? ' class="check"' : ''}>${inner}</${T.toLowerCase()}>`;
+    if (T === 'LI') return `<li${n.hasAttribute('data-done') ? ' data-done=""' : ''}>${inner}</li>`;
+    if (BLOCK.test(T)) return `<div>${/^H\d$/.test(T) && inner ? `<b>${inner}</b>` : inner}</div>`;
+    if (!inner) return '';
+    let o = inner; const w = st.fontWeight, bg = Object.values(HL).includes(st.backgroundColor) ? st.backgroundColor : T === 'MARK' ? HL.y : '';
+    if (T === 'A' && /^(https?:|mailto:)/i.test(n.getAttribute('href') || '')) o = `<a href="${esc(n.getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${o}</a>`;
+    if (/^(S|STRIKE|DEL)$/.test(T)) o = `<s>${o}</s>`;
+    if (T === 'U' || /underline/.test(st.textDecorationLine || st.textDecoration || '')) o = `<u>${o}</u>`;
+    if (/^(I|EM)$/.test(T) || st.fontStyle === 'italic') o = `<i>${o}</i>`;
+    if ((/^(B|STRONG)$/.test(T) && w !== 'normal' && w !== '400') || w === 'bold' || +w >= 600) o = `<b>${o}</b>`;
+    return bg ? `<span style="background-color: ${bg}">${o}</span>` : o;
+  };
+  return [...root.childNodes].map(walk).join('');
+}
+const parse = html => new DOMParser().parseFromString(html, 'text/html').body;
+function toText(html, md) {
+  let out = ''; const nl = () => { if (out && !out.endsWith('\n')) out += '\n'; };
+  const walk = (n, d) => {
+    if (n.nodeType === 3) { out += n.data; return; }
+    const T = n.tagName, kids = () => n.childNodes.forEach(c => walk(c, d));
+    if (T === 'BR') { out += '\n'; return; }
+    if (T === 'UL' || T === 'OL') { nl(); n.childNodes.forEach(c => walk(c, d + 1)); return; }
+    if (T === 'LI') {
+      nl(); const p = n.parentNode, done = n.hasAttribute('data-done');
+      out += '  '.repeat(Math.max(0, d - 1)) + (p.className === 'check' ? (md ? (done ? '- [x] ' : '- [ ] ') : (done ? '☑ ' : '☐ ')) : p.tagName === 'OL' ? [...p.children].indexOf(n) + 1 + '. ' : md ? '- ' : '• ');
+      kids(); nl(); return;
+    }
+    if (T === 'DIV') { nl(); kids(); nl(); return; }
+    const m = md && n.textContent.trim() ? { B: '**', I: '*', S: '~~', SPAN: '==' }[T] || '' : ''; out += m; kids(); out += m;
+  };
+  parse(html).childNodes.forEach(n => walk(n, 0)); return out.replace(/\u00a0/g, ' ').trim();
+}
+const cache = new WeakMap();
+const textOf = n => { const c = cache.get(n); if (c && c.b === n.body) return c.t; const t = toText(n.body || ''); cache.set(n, { b: n.body, t }); return t; };
+const nameOf = n => n.title.trim() || textOf(n).split('\n')[0].slice(0, 80) || 'Untitled';
+
+/* ---------- list ---------- */
+const when = t => {
+  const d = new Date(t), n = new Date();
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleDateString([], d.getFullYear() === n.getFullYear() ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' });
+};
+function render() {
+  if (folder && !folders().some(f => f.id === folder)) folder = '';
+  const chip = (id, name) => { const b = h('button', { textContent: name, onclick() { folder = id; render(); } }); b.setAttribute('aria-pressed', folder === id); return b; };
+  const x = $('chips').scrollLeft;
+  $('chips').replaceChildren(chip('', 'All'), ...folders().map(f => chip(f.id, f.name)), h('button', { className: 'add', textContent: '+ Folder', onclick: () => nameFolder() }));
+  $('chips').scrollLeft = x; $('folderMenu').hidden = !folder;
+  const q = query.trim().toLowerCase();
+  let ns = notes().filter(n => (!folder || n.folder === folder) && (!q || (n.title + '\n' + textOf(n)).toLowerCase().includes(q))).sort((a, b) => b.m - a.m);
+  const row = n => {
+    const t = textOf(n), s = n.title.trim() ? t : t.split('\n').slice(1).join(' '), at = q ? s.toLowerCase().indexOf(q) : -1;
+    const b = h('button', { className: 'row' + (n.id === cur ? ' on' : ''), onclick: () => open(n.id) }, h('b', { textContent: nameOf(n) }), h('span', {}, h('time', { textContent: when(n.m) }), s.slice(Math.max(0, at - 20), Math.max(0, at - 20) + 120).replace(/\s+/g, ' ')));
+    return b;
+  };
+  const pins = ns.filter(n => n.pinned), rest = ns.filter(n => !n.pinned), out = [];
+  if (pins.length) out.push(h('h2', { textContent: 'Pinned' }), ...pins.map(row), rest.length ? h('h2', { textContent: 'Notes' }) : null);
+  out.push(...rest.map(row));
+  if (!ns.length) out.push(h('div', { className: 'empty' }, h('b', { textContent: q ? 'No matches' : folder ? 'This folder is empty' : 'Nothing written yet' }), q ? 'Try a different word.' : 'Tap + to start a note.'));
+  $('rows').replaceChildren(...out.filter(Boolean)); paintStatus();
+}
+const statusText = () => memoryOnly ? 'Not saving on this device' : { off: 'Saved on this device', connecting: 'Connecting…', busy: 'Syncing…', ok: 'Synced', offline: 'Offline. Saved on this device', denied: 'Sync blocked. Check Firestore rules', error: 'Sync paused. Saved on this device' }[sync];
+const paintStatus = () => { $('status').textContent = statusText(); const s = $('syncLine'); if (s) s.textContent = statusText(); };
+const setSync = s => { sync = s; paintStatus(); };
+
+/* ---------- editor ---------- */
+const ed = $('ed'), title = $('title');
+let saveT = 0;
+const blank = () => ed.classList.toggle('blank', !ed.textContent && !ed.querySelector('li') && ed.children.length < 2);
+const grow = () => { title.style.height = 'auto'; title.style.height = title.scrollHeight + 'px'; };
+const note = () => items.get(cur);
+function fill() {
+  const n = note(); if (!n) return;
+  title.value = n.title; ed.innerHTML = clean(parse(n.body)); blank(); head(); grow();
+}
+function head() {
+  const n = note(); if (!n) return;
+  $('folderBtn').textContent = items.get(n.folder)?.name || 'No folder';
+  $('pin').classList.toggle('on', !!n.pinned); $('pin').setAttribute('aria-pressed', !!n.pinned);
+}
+function open(id, fresh) {
+  if (cur && cur !== id) leave();
+  const was = document.body.classList.contains('open');
+  cur = id; document.body.classList.add('open'); fill(); $('page').scrollTop = 0;
+  if (!was) try { history.pushState({ note: 1 }, ''); } catch {}
+  render(); if (fresh) title.focus();
+}
+function leave() { /* tidy up: a note nobody typed in is not kept */
+  flush(); const n = note();
+  if (n && !n.title.trim() && !textOf(n) && !/<li/.test(n.body)) wipe(n);
+}
+function close() { if (!cur) return; leave(); cur = null; document.body.classList.remove('open'); document.activeElement?.blur?.(); render(); }
+const goBack = () => { if (history.state?.note && innerWidth < 800) history.back(); else close(); };
+addEventListener('popstate', () => { if ($('dlg').open) $('dlg').close(); close(); });
+function flush() {
+  if (!saveT) return; clearTimeout(saveT); saveT = 0;
+  const n = note(); if (!n) return;
+  const body = clean(ed), t = title.value;
+  if (body !== n.body || t !== n.title) { touch(n, { title: t, body }, true); render(); }
+}
+const changed = () => { blank(); clearTimeout(saveT); saveT = setTimeout(flush, 350); };
+function create() {
+  const n = { id: uid(), k: 'n', title: '', body: '', folder, pinned: false, trashed: 0, created: Date.now(), m: Date.now(), u: Date.now() };
+  items.set(n.id, n); query = $('q').value = ''; open(n.id, true);
+}
+title.oninput = () => { if (/\n/.test(title.value)) title.value = title.value.replace(/\s*\n\s*/g, ' '); grow(); changed(); };
+title.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ed.focus(); } };
+$('page').onclick = e => { if (e.target === $('page')) { ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); } };
+
+const cmd = (c, v) => document.execCommand(c, false, v);
+const at = sel => { const n = getSelection().anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement); return e && ed.contains(e) ? e.closest(sel) : null; };
+const inEd = e => e && ed.contains(e) && e !== ed ? e : null;
+const hlNow = () => { let e = at('[style*="background-color"]'); e = inEd(e); return e ? Object.keys(HL).find(k => HL[k] === e.style.backgroundColor) : null; };
+/* Browsers merge a new list into the one beside it. Split it back out if the kinds differ. */
+function makeList(old, check) {
+  let ul = inEd(at('ul')); if (!ul) return;
+  const lis = [...ul.children], fresh = lis.filter(l => !old.has(l));
+  if (fresh.length && fresh.length < lis.length && ul.classList.contains('check') !== check) {
+    const s = getSelection(), k = [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset];
+    const tail = lis.slice(lis.indexOf(fresh.at(-1)) + 1), mine = document.createElement('ul'), end = ul.cloneNode(false);
+    mine.append(...fresh); end.append(...tail); ul.after(mine); if (tail.length) mine.after(end); if (!ul.children.length) ul.remove();
+    s.setBaseAndExtent(...k); ul = mine;
+  }
+  ul.classList.toggle('check', check); if (!ul.className) ul.removeAttribute('class');
+}
+function format(a) {
+  ed.focus();
+  if (a === 'bold' || a === 'italic' || a === 'underline') { cmd('styleWithCSS', false); cmd(a); }
+  else if (a === 'undo') cmd('undo');
+  else if (a === 'bul' || a === 'chk') {
+    const ul = inEd(at('ul')), isC = ul?.classList.contains('check');
+    if (ul && isC !== (a === 'chk')) { ul.classList.toggle('check', a === 'chk'); if (!ul.className) ul.removeAttribute('class'); }
+    else {
+      if (ul) ul.querySelectorAll('li[data-done]').forEach(l => l.removeAttribute('data-done'));
+      const old = new Set(ed.querySelectorAll('li')); cmd('insertUnorderedList'); makeList(old, a === 'chk'); }
+  }
+  changed(); paintBar();
+}
+function highlight(k) { ed.focus(); cmd('styleWithCSS', true); cmd('hiliteColor', k ? HL[k] : 'transparent'); cmd('styleWithCSS', false); changed(); showHl = false; buildBar(); }
+let showHl = false;
+const BAR = [['bold', 'Bold', h('b', { textContent: 'B' })], ['italic', 'Italic', h('i', { textContent: 'I', style: 'font-family:Georgia,serif' })], ['underline', 'Underline', h('u', { textContent: 'U' })], ['hl', 'Highlight'], ['bul', 'Bullet list'], ['chk', 'Checklist'], ['undo', 'Undo', icon('back')]];
+function buildBar() {
+  const b = (label, kid, fn, k) => h('button', { 'aria-label': label, title: label, 'data-k': k, onclick: fn }, kid);
+  $('bar').replaceChildren(...(showHl
+    ? [h('div', { id: 'hl' }, ...Object.keys(HL).map(k => b(HLN[k] + ' highlight', h('i', { style: `background:var(--${k})` }), () => highlight(k), 'h' + k)), b('Remove highlight', icon('off'), () => highlight()), b('Close', icon('x'), () => { showHl = false; buildBar(); }))]
+    : BAR.map(([k, l, n]) => b(l, n || icon(k), k === 'hl' ? () => { showHl = true; buildBar(); } : () => format(k), k))));
+  paintBar();
+}
+function paintBar() {
+  const inside = ed.contains(getSelection().anchorNode), ul = inside && inEd(at('ul')), c = inside && hlNow();
+  for (const b of $('bar').querySelectorAll('button')) {
+    const k = b.dataset.k, on = inside && (['bold', 'italic', 'underline'].includes(k) ? document.queryCommandState(k) : k === 'hl' ? !!c : k === 'h' + c ? true : k === 'bul' ? ul && !ul.classList.contains('check') : k === 'chk' ? ul && ul.classList.contains('check') : false);
+    b.classList.toggle('on', !!on); if (k && k !== 'undo') b.setAttribute('aria-pressed', !!on);
+  }
+}
+$('bar').onmousedown = e => e.preventDefault(); /* keep the selection and the phone keyboard */
+document.addEventListener('selectionchange', () => { if (cur) paintBar(); });
+
+ed.addEventListener('input', e => {
+  const li = at('li');
+  if (e.inputType === 'insertParagraph' && li?.hasAttribute('data-done') && !li.textContent) li.removeAttribute('data-done');
+  if (e.inputType === 'insertParagraph') { /* highlight does not run on to the next line */
+    const sp = inEd(at('[style*="background-color"]'));
+    if (sp && !sp.textContent) { const p = sp.parentNode; if (!sp.firstChild) sp.append(document.createElement('br')); sp.replaceWith(...sp.childNodes); getSelection().collapse(p, 0); }
+  }
+  if (e.data === ' ' && !li) { /* "- ", "[] " and "1. " start a list */
+    const s = getSelection(), n = s.anchorNode, m = n?.nodeType === 3 && !n.previousSibling && n.data.slice(0, s.anchorOffset).match(/^(-|\*|\[\s?\]|1\.)\s$/);
+    if (m) {
+      const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, s.anchorOffset); s.removeAllRanges(); s.addRange(r); cmd('delete');
+      if (m[1] === '1.') cmd('insertOrderedList'); else format(m[1][0] === '[' ? 'chk' : 'bul');
+    }
+  }
+  changed();
+});
+ed.addEventListener('paste', e => {
+  e.preventDefault(); const d = e.clipboardData, html = d.getData('text/html');
+  cmd('insertHTML', html ? clean(parse(html.replace(/\r?\n/g, ' '))) : esc(d.getData('text/plain')).replace(/\r?\n/g, '<br>'));
+});
+ed.addEventListener('drop', e => e.preventDefault());
+const boxHit = e => { const li = e.target.closest?.('ul.check>li'); return li && e.target === li && e.clientX < li.getBoundingClientRect().left + 32 ? li : null; };
+ed.addEventListener('mousedown', e => { if (boxHit(e)) e.preventDefault(); });
+ed.addEventListener('click', e => {
+  const li = boxHit(e), a = e.target.closest('a');
+  if (li) { li.toggleAttribute('data-done'); changed(); } else if (a) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
+});
+ed.addEventListener('keydown', e => {
+  const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+  if (e.key === 'Tab' && at('li')) { e.preventDefault(); const c = at('ul.check'); cmd(e.shiftKey ? 'outdent' : 'indent'); if (c && !e.shiftKey) at('ul')?.classList.add('check'); changed(); }
+  else if (mod && e.key === 'Enter') { const li = at('ul.check>li'); if (li) { e.preventDefault(); li.toggleAttribute('data-done'); changed(); } }
+  else if (mod && e.shiftKey && k === 'h') { e.preventDefault(); highlight(hlNow() ? null : 'y'); }
+  else if (mod && e.shiftKey && e.code === 'Digit8') { e.preventDefault(); format('bul'); }
+  else if (mod && e.shiftKey && e.code === 'Digit9') { e.preventDefault(); format('chk'); }
+  else if (mod && !e.shiftKey && 'biu'.includes(k)) { e.preventDefault(); format({ b: 'bold', i: 'italic', u: 'underline' }[k]); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (innerWidth < 800) close(); $('q').focus(); }
+  else if (e.altKey && e.code === 'KeyN') { e.preventDefault(); create(); }
+});
+
+/* ---------- sheets ---------- */
+const dlg = $('dlg');
+function sheet(name, ...kids) {
+  dlg.replaceChildren(h('div', { className: 'sh' }, h('h2', { textContent: name }), h('button', { className: 'ib', 'aria-label': 'Close', onclick: () => dlg.close() }, icon('x'))), ...kids.filter(Boolean));
+  dlg.setAttribute('aria-label', name); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
+dlg.onclick = e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); } };
+const it = (ic, label, sub, fn, cls = '') => h('button', { className: 'it ' + cls, onclick: fn }, ic && icon(ic), h('span', {}, label, sub && h('small', { textContent: sub })));
+const grp = (...k) => h('div', { className: 'grp' }, ...k);
+const lbl = t => h('div', { className: 'lbl', textContent: t });
+const note_ = t => h('p', { className: 'note', textContent: t });
+const confirm_ = (t, msg, yes, fn) => sheet(t, note_(msg), h('button', { className: 'btn red', textContent: yes, onclick() { dlg.close(); fn(); } }), h('button', { className: 'btn plain', textContent: 'Cancel', onclick: () => dlg.close() }));
+let toastT; function toast(msg, act, fn) {
+  clearTimeout(toastT); $('toast').replaceChildren(msg, ...(act ? [h('button', { textContent: act, onclick() { $('toast').hidden = true; fn(); } })] : [])); $('toast').hidden = false; toastT = setTimeout(() => $('toast').hidden = true, 5000);
+}
+function nameFolder(f, then) {
+  const i = h('input', { className: 'inp', value: f?.name || '', placeholder: 'Folder name', maxLength: 40, 'aria-label': 'Folder name', enterKeyHint: 'done' });
+  const go = e => { e.preventDefault(); const name = i.value.trim(); if (!name) return i.focus(); dlg.close();
+    if (f) touch(f, { name }); else { const n = { id: uid(), k: 'f' }; touch(n, { name }); then ? then(n.id) : folder = n.id; } render(); head(); };
+  sheet(f ? 'Rename folder' : 'New folder', h('form', { onsubmit: go }, i, h('button', { className: 'btn', textContent: f ? 'Save' : 'Create folder' }))); i.focus();
+}
+function moveTo() {
+  const set = id => { flush(); touch(note(), { folder: id }); dlg.close(); head(); render(); };
+  const n = note(), opt = (id, name) => { const b = it('folder', name, '', () => set(id)); if ((n.folder || '') === id) b.append(icon('check')); return b; };
+  sheet('Move to folder', grp(opt('', 'No folder'), ...folders().map(f => opt(f.id, f.name))), h('button', { className: 'btn plain', textContent: 'New folder', onclick: () => nameFolder(null, set) }));
+}
+async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('Copying is blocked in this browser.'); } }
+async function share(d, msg) {
+  if (navigator.share) try { return await navigator.share(d); } catch (e) { if (e.name === 'AbortError') return; }
+  copy([d.text, d.url].filter(Boolean).join('\n'), msg);
+}
+function noteMenu() {
+  flush(); const n = note(), full = () => [n.title.trim(), textOf(n)].filter(Boolean).join('\n\n');
+  sheet(nameOf(n), grp(
+    it('share', 'Share note', '', () => { dlg.close(); share({ title: nameOf(n), text: full() }, 'Note copied'); }),
+    it('copy', 'Copy text', '', () => { dlg.close(); copy(full(), 'Note copied'); }),
+    it('folder', 'Move to folder', '', moveTo),
+    it('trash', 'Delete', '', () => { dlg.close(); const id = n.id; goBack(); touch(n, { trashed: Date.now() }); render(); toast('Note deleted', 'Undo', () => { const x = items.get(id); if (x) touch(x, { trashed: 0 }); render(); }); }, 'red')),
+    note_(`Edited ${new Date(n.m).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · ${(full().match(/\S+/g) || []).length} words`));
+}
+function trash() {
+  const t = live('n').filter(n => n.trashed).sort((a, b) => b.trashed - a.trashed);
+  sheet('Recently deleted', note_(t.length ? 'Notes are removed for good after 30 days.' : 'Nothing here.'),
+    t.length && grp(...t.map(n => it('back', nameOf(n), 'Deleted ' + when(n.trashed) + '. Tap to restore', () => { touch(n, { trashed: 0 }); render(); trash(); }))),
+    t.length && h('button', { className: 'btn plain', textContent: 'Delete all now', onclick: () => confirm_('Delete for good?', `${t.length === 1 ? 'This note' : `These ${t.length} notes`} can't be recovered.`, 'Delete for good', () => { t.forEach(wipe); render(); }) }));
+}
+function exportAll() {
+  const md = notes().sort((a, b) => b.m - a.m).map(n => `# ${nameOf(n)}\n${items.get(n.folder) ? `Folder: ${items.get(n.folder).name}\n` : ''}\n${toText(n.body, true)}\n`).join('\n---\n\n');
+  if (!md) return toast('No notes to export yet.');
+  const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: 'Write notes.md' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+}
+function privacy() {
+  sheet('Privacy', note_('Without an account, your notes stay in this browser on this device. Clearing the browser\'s data removes them.'),
+    note_('If you sign in with Google, your notes sync through Google Firebase, stored under your account. Access rules let only you open them in the app. They are encrypted in transit and on Google\'s servers, but not end to end, so vLin could technically reach them while running the service.'),
+    note_('Write receives your name, email and photo link from Google for sign-in. There are no ads and no analytics, and your notes are never sold.'),
+    note_('To erase a note, delete it, then clear Recently deleted. Signing out removes your synced notes from this device.'),
+    h('button', { className: 'btn plain', textContent: 'Back to settings', onclick: settings }));
+}
+function settings() {
+  const theme = ls.get('theme') || 'auto', count = live('n').filter(n => n.trashed).length;
+  const seg = h('div', { className: 'seg', role: 'group', 'aria-label': 'Appearance' }, ...['auto', 'light', 'dark'].map(t => { const b = h('button', { textContent: t[0].toUpperCase() + t.slice(1), onclick() { ls.set('theme', t); applyTheme(); for (const c of b.parentNode.children) c.setAttribute('aria-pressed', c === b); } }); b.setAttribute('aria-pressed', t === theme); return b; }));
+  const acct = user ? grp(h('div', { className: 'it' }, icon('user'), h('span', {}, user.displayName || user.email, h('small', { textContent: user.email }), h('small', { id: 'syncLine', textContent: statusText() }))), it(null, 'Sign out', '', signOut))
+    : firebaseConfig.apiKey ? grp(it('user', 'Continue with Google', fb ? 'Syncs your notes, including those on this device' : navigator.onLine ? 'Getting ready…' : 'You are offline', signIn))
+    : grp(h('div', { className: 'it' }, icon('user'), h('span', {}, 'Saved on this device', h('small', { textContent: 'Google sign-in and sync are not connected yet' }))));
+  sheet('Settings', acct, lbl('Appearance'), seg,
+    grp(it('trash', 'Recently deleted', count ? `${count} note${count > 1 ? 's' : ''}` : '', trash), it('down', 'Export all notes', 'Markdown file', exportAll)),
+    lbl('More from vLin'), grp(h('a', { className: 'it', href: 'https://victor-v-lin.github.io/FirstIndex/', target: '_blank', rel: 'noopener' }, h('span', {}, 'FirstIndex', h('small', { textContent: 'Learn investing from the very beginning' })))),
+    grp(it('share', 'Share Write', '', () => share({ title: 'Write', text: 'Write, a quiet place for notes.', url: APP_URL }, 'Link copied')), it('lock', 'Privacy', '', privacy)),
+    h('p', { className: 'legal' }, `Write ${VERSION}`, h('br'), '© 2026 vLin. All rights reserved.'));
+}
+function applyTheme() {
+  const t = ls.get('theme') || 'auto', d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
+  document.documentElement.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = d ? '#0c0d10' : '#f6f7fa';
+}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', applyTheme);
+
+/* ---------- Google sign-in + Firestore sync ----------
+   Path: apps/write/users/{uid}/items/{id}. Only changes since the last
+   visit are downloaded, and each upload checks the server copy first. */
+let stop = null, pushT = 0, pushing = false;
+const WIRE = ['k', 'u', 'm', 'title', 'body', 'folder', 'pinned', 'trashed', 'created', 'name', 'gone'];
+async function initFirebase() {
+  if (!firebaseConfig.apiKey || fb) return;
+  if (scope !== 'local') setSync(navigator.onLine ? 'connecting' : 'offline');
+  try {
+    const [a, u, f] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${FB}firebase-${m}.js`)));
+    const app = a.initializeApp(firebaseConfig, 'write');
+    fb = { u, f, auth: u.getAuth(app), db: f.getFirestore(app) };
+    if (dlg.open && dlg.getAttribute('aria-label') === 'Settings') settings();
+    u.onAuthStateChanged(fb.auth, onUser);
+  } catch { if (scope !== 'local') setSync('offline'); }
+}
+async function onUser(u) {
+  stop?.(); stop = null; flush(); user = u;
+  const to = u ? u.uid : 'local';
+  if (to !== scope) { scope = to; ls.set('scope', u ? to : null); await loadScope(); }
+  if (u) { /* bring along notes written before signing in */
+    const mine = (await tx('readonly', s => s.getAll(range('local'))).catch(() => []) || []).filter(i => i.k);
+    for (const i of mine) if (!items.has(i.id)) { const n = { ...i, scope, dirty: 1 }; delete n.base; items.set(n.id, n); await put(n); }
+    if (mine.length) await tx('readwrite', s => s.delete(range('local'))).catch(failed);
+  }
+  if (cur) items.has(cur) ? fill() : close();
+  render(); if (u) { setSync('busy'); listen(); } else setSync('off');
+  if (dlg.open && dlg.getAttribute('aria-label') === 'Settings') settings();
+}
+const col = () => fb.f.collection(fb.db, 'apps', 'write', 'users', user.uid, 'items');
+const why = e => setSync(e.code === 'permission-denied' ? 'denied' : !navigator.onLine || e.code === 'unavailable' ? 'offline' : 'error');
+function listen() {
+  const { f } = fb, me = user.uid; stop?.();
+  stop = f.onSnapshot(f.query(col(), f.where('s', '>', f.Timestamp.fromMillis(Math.max(0, cursor - 6e4)))), snap => {
+    if (scope !== me) return; let top = cursor, any = false;
+    for (const c of snap.docChanges()) {
+      const d = c.doc.data(); if (c.type === 'removed' || c.doc.metadata.hasPendingWrites || !d.s) continue;
+      top = Math.max(top, d.s.toMillis()); any = apply(c.doc.id, d) || any;
+    }
+    if (top > cursor && !snap.metadata.fromCache) { cursor = top; put({ id: '__cursor', at: top }); }
+    if (any) render(); if (!snap.metadata.fromCache) push();
+  }, e => { stop = null; why(e); });
+}
+function apply(id, d) {
+  if (cur === id) flush();
+  const l = items.get(id); if (l && (l.dirty || d.u <= l.u)) return false; /* unsent edits are settled in push() */
+  if (d.gone) { if (!l) return false; items.delete(id); drop(id); if (cur === id) { cur = null; document.body.classList.remove('open'); } return true; }
+  const n = { id, base: d.u, dirty: 0 }; for (const k of WIRE) if (k in d) n[k] = d[k];
+  items.set(id, n); put(n);
+  if (cur === id) n.trashed ? close() : (!l || l.body !== n.body || l.title !== n.title) ? fill() : head();
+  return true;
+}
+const schedulePush = () => { if (!user) return; if (sync === 'ok') setSync('busy'); clearTimeout(pushT); pushT = setTimeout(push, 1200); };
+async function push() {
+  if (!user || !fb || pushing) return;
+  if (!navigator.onLine) return setSync('offline');
+  if (!stop) listen();
+  pushing = true; const { f } = fb, me = user.uid; let more = true;
+  try {
+    for (const l of [...items.values()].filter(i => i.dirty)) {
+      if (l.id === cur && l.k === 'n' && !l.title && !l.body) continue;
+      const sent = l.u, base = l.base, wire = {}; for (const k of WIRE) if (l[k] !== undefined) wire[k] = l[k];
+      const ref = f.doc(col(), l.id); let other, u;
+      await f.runTransaction(fb.db, async t => {
+        const r = await t.get(ref), d = r.exists() ? r.data() : null; other = null; u = sent;
+        if (d && d.u !== base && d.u !== sent) { other = d; u = Math.max(sent, d.u + 1); }
+        t.set(ref, { ...wire, u, s: f.serverTimestamp() });
+      });
+      if (scope !== me) return;
+      const n = items.get(l.id);
+      if (n) {
+        n.base = u; if (n.u === sent) { n.u = u; n.dirty = 0; } else n.u = Math.max(n.u, u + 1);
+        if (n.gone && !n.dirty) { items.delete(n.id); drop(n.id); } else put(n); tell(n);
+      }
+      /* the same note was edited elsewhere: keep both versions */
+      if (other && wire.k === 'n' && !other.gone && !wire.gone && (other.body !== wire.body || other.title !== wire.title)) {
+        const c = { id: uid(), k: 'n' }; for (const k of WIRE) if (k in other) c[k] = other[k];
+        touch(c, { title: `${c.title || 'Untitled'} (other copy)`, pinned: false }); toast('Edited on two devices, so both versions were kept.'); render();
+      }
+    }
+    setSync('ok');
+  } catch (e) { more = false; if (user) why(e); }
+  finally { pushing = false; if (user) { const left = [...items.values()].some(i => i.dirty && (i.title || i.body || i.k === 'f' || i.gone)); if (left) { clearTimeout(pushT); pushT = setTimeout(push, more ? 600 : 3e4); } } }
+}
+async function signIn() {
+  if (!fb) { initFirebase(); return toast(navigator.onLine ? 'Still loading. Try again in a moment.' : 'Connect to the internet to sign in.'); }
+  try { const p = new fb.u.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await fb.u.signInWithPopup(fb.auth, p); dlg.close(); toast('Signed in'); }
+  catch (e) {
+    if (/popup-closed|cancelled-popup/.test(e.code)) return;
+    dlg.close(); toast({ 'auth/popup-blocked': 'Allow pop-ups for this site, then try again.', 'auth/unauthorized-domain': `Add ${location.hostname} to Firebase authorized domains.`, 'auth/operation-not-allowed': 'Turn on Google sign-in in Firebase.', 'auth/network-request-failed': 'No connection. Try again.' }[e.code] || 'Sign-in did not work. Try again.');
+  }
+}
+async function signOut() {
+  flush(); await push(); const left = [...items.values()].filter(i => i.dirty).length;
+  const go = async () => { const me = scope; stop?.(); stop = null; clearTimeout(pushT); try { await fb.u.signOut(fb.auth); } catch { return toast('Could not sign out. Try again.'); } await tx('readwrite', s => s.delete(range(me))).catch(() => {}); dlg.close(); toast('Signed out'); };
+  left ? confirm_('Some changes are not synced', 'Signing out now removes them from this device for good.', 'Sign out anyway', go) : go();
+}
+
+/* ---------- start ---------- */
+$('new').onclick = create; $('back').onclick = goBack; $('settings').onclick = $('status').onclick = settings; $('folderBtn').onclick = moveTo; $('more').onclick = noteMenu;
+$('pin').onclick = () => { flush(); const n = note(); touch(n, { pinned: !n.pinned }); head(); render(); };
+$('q').oninput = e => { query = e.target.value; render(); };
+$('folderMenu').onclick = () => { const f = items.get(folder); sheet(f.name, grp(it('edit', 'Rename', '', () => nameFolder(f)), it('trash', 'Delete folder', 'Its notes are kept', () => { dlg.close(); live('n').filter(n => n.folder === f.id).forEach(n => touch(n, { folder: '' })); wipe(f); folder = ''; render(); head(); }, 'red'))); };
+addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); push(); } });
+addEventListener('online', () => fb ? push() : initFirebase()); addEventListener('offline', () => { if (user) setSync('offline'); });
+addEventListener('resize', grow);
+/* Fit the app to the area above the keyboard. iOS overlays the keyboard and pans the page instead of resizing it. */
+const vv = self.visualViewport, root = document.documentElement;
+let tall = 0, wide = 0;
+function fit() {
+  if (!vv || vv.scale > 1.01) return; /* leave pinch zoom alone */
+  if (vv.width !== wide) { wide = vv.width; tall = 0; }
+  tall = Math.max(tall, vv.height);
+  const kb = tall - vv.height > 120;
+  root.style.setProperty('--vh', vv.height + 'px'); root.style.setProperty('--top', vv.offsetTop + 'px');
+  root.style.setProperty('--kb', Math.max(0, root.clientHeight - vv.height - vv.offsetTop) + 'px');
+  document.body.classList.toggle('kb', kb); if (kb) document.body.classList.remove('dock');
+  keepCaret();
+}
+/* keep the line being typed clear of the toolbar */
+function keepCaret() {
+  const s = getSelection(); if (document.activeElement !== ed || !s.rangeCount || !ed.contains(s.focusNode)) return;
+  const g = document.createRange(); g.setStart(s.focusNode, s.focusOffset);
+  let r = g.getClientRects()[0]; if (!r) { const n = s.focusNode, e = n.nodeType === 1 ? n.childNodes[s.focusOffset] || n : n.parentElement; r = (e.nodeType === 1 ? e : e.parentElement).getBoundingClientRect(); if (r.height > 60) return; }
+  const p = $('page').getBoundingClientRect(), b = $('bar').getBoundingClientRect(), floor = (b.height && b.top > p.top + 60 ? b.top : p.bottom) - 14;
+  if (r.bottom > floor) $('page').scrollTop += r.bottom - floor; else if (r.top < p.top + 6) $('page').scrollTop -= p.top + 6 - r.top;
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
+let blurT; /* inside another app's frame the keyboard cannot be measured, so dock the toolbar at the top there */
+ed.addEventListener('focus', () => {
+  clearTimeout(blurT); document.body.classList.add('typing');
+  if (matchMedia('(pointer:coarse)').matches && self !== top && !document.body.classList.contains('kb')) document.body.classList.add('dock');
+  setTimeout(keepCaret, 350);
+});
+ed.addEventListener('blur', () => { blurT = setTimeout(() => { document.body.classList.remove('typing', 'dock'); if (showHl) { showHl = false; buildBar(); } }, 150); });
+ed.addEventListener('input', () => requestAnimationFrame(keepCaret));
+try { cmd('defaultParagraphSeparator', 'div'); } catch {}
+applyTheme(); buildBar();
+try { idb = await openDB(); await loadScope(); } catch { memoryOnly = true; }
+for (const n of live('n')) if (n.trashed && Date.now() - n.trashed > 2592e6) wipe(n);
+render();
+if (self.requestIdleCallback) requestIdleCallback(initFirebase, { timeout: 1500 }); else setTimeout(initFirebase, 300);
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
