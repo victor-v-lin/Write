@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Write">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#F7F4EE">
 <meta property="og:title" content="Write">
 <meta property="og:description" content="A quiet, fast place for your notes.">
 <meta property="og:image" content="https://victor-v-lin.github.io/Write/icons/icon-512.png">
@@ -26,150 +26,275 @@ const d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').match
 document.documentElement.dataset.theme=d?'dark':'light'})()
 </script>
 <style>
-:root{--bg:#fff;--side:#f6f7fa;--fill:#eaecf2;--line:rgba(30,40,70,.12);--text:#12141a;--muted:#636977;--accent:#2f5bea;--on:#fff;--tint:rgba(47,91,234,.1);--red:#c9182b;--sheet:#fff;--y:#ffe066;--g:#b5ecae;--b:#b3d6ff;--p:#ffc4da;color-scheme:light}
-[data-theme=dark]{--bg:#000;--side:#0c0d10;--fill:#1d1f25;--line:rgba(150,165,205,.18);--text:#f3f4f7;--muted:#969cab;--accent:#7d9fff;--on:#050914;--tint:rgba(125,159,255,.16);--red:#ff6b6b;--sheet:#15171b;--y:#6e5a00;--g:#1f5a2c;--b:#1c4a80;--p:#7a2a4c;color-scheme:dark}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-html,body{height:100%;overflow:hidden;background:var(--bg)}
-body{color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,textarea{font:inherit;color:inherit;background:none;border:0}
-button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
-[hidden]{display:none!important}
-.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--muted);flex:none}
-.ib.on{color:var(--accent)}
-#app{position:fixed;top:var(--top,0px);left:0;right:0;height:var(--vh,100dvh);display:grid;grid-template-columns:minmax(0,1fr)}
-
-/* list */
-#list{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--side);padding-top:env(safe-area-inset-top)}
-#list header{display:flex;align-items:center;padding:8px 8px 0 16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:20px;letter-spacing:-.02em;flex:1}
-.brand svg{width:30px;height:30px;border-radius:8px;stroke-width:20}
-#q{margin:8px 16px 10px;height:40px;padding:0 14px;border-radius:12px;background:var(--fill);font-size:16px;-webkit-appearance:none;outline-offset:-2px}
-#q::placeholder,#title::placeholder{color:var(--muted);opacity:1}
-#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 10px;flex:none}
-#chips::-webkit-scrollbar{display:none}
-#chips button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:550;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#chips button[aria-pressed=true]{background:var(--accent);color:var(--on)}
-#chips .add{color:var(--accent);background:none;padding:0 8px}
-#rows{flex:1;overflow-y:auto;padding:0 8px 110px;overscroll-behavior:contain}
-#rows h2{font-size:13px;font-weight:600;color:var(--muted);padding:12px 10px 4px}
-.row{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 68px}
-.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row span{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row time{color:var(--text);opacity:.75;margin-right:8px}
-.empty{padding:22vh 24px 0;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:4px}
-#status{position:absolute;left:0;bottom:0;min-height:44px;padding:0 20px;margin-bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;color:var(--muted);max-width:calc(100% - 90px);text-align:left}
-#list::after{content:"";position:absolute;inset:auto 0 0;height:100px;background:linear-gradient(transparent,var(--side) 65%);pointer-events:none}
-#status,#new{z-index:1}
-#new{position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--accent);color:var(--on);display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,120,.28)}
-#new:active{transform:scale(.95)}
-
-/* editor */
-#edit{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--bg);padding-top:env(safe-area-inset-top);position:relative}
-#edit header{display:flex;align-items:center;padding:4px 8px;min-height:52px}
-#folderBtn{font-size:14px;color:var(--muted);min-height:44px;padding:0 6px;margin-right:auto;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 22px 40vh;cursor:text}
-#page>*{display:block;width:100%;max-width:700px;margin:0 auto;outline:0}
-#title,#ed{caret-color:var(--accent)}
-#title{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.022em;resize:none;overflow:hidden;margin-bottom:10px;text-wrap:pretty}
-#ed{font-size:17px;line-height:1.6;min-height:50vh;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
-#ed.blank::before{content:"Start writing";color:var(--muted);position:absolute;pointer-events:none}
-#ed ul,#ed ol{padding-left:26px;margin:4px 0}
-#ed li{margin:3px 0}
-#ed li::marker{color:var(--accent)}
-#ed a{color:var(--accent)}
-#ed ul.check{list-style:none;padding-left:0}
-#ed ul.check>li{position:relative;padding-left:34px}
-#ed ul.check>li::before{content:"";position:absolute;left:2px;top:.2em;width:20px;height:20px;border-radius:7px;border:1.8px solid var(--muted);cursor:pointer}
-#ed ul.check>li[data-done]{color:var(--muted);text-decoration:line-through}
-#ed ul.check>li[data-done]::before{background:var(--accent);border-color:var(--accent)}
-#ed ul.check>li[data-done]::after{content:"";position:absolute;left:9px;top:calc(.2em + 4px);width:5px;height:9px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(42deg);pointer-events:none}
-#ed [style*="background-color"]{border-radius:3px;color:inherit}
-#ed [style*="255, 224, 102"]{background-color:var(--y)!important}
-#ed [style*="181, 236, 174"]{background-color:var(--g)!important}
-#ed [style*="179, 214, 255"]{background-color:var(--b)!important}
-#ed [style*="255, 196, 218"]{background-color:var(--p)!important}
-#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;padding:4px;border-radius:18px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 6px 24px rgba(10,20,60,.14);z-index:2;max-width:calc(100% - 16px)}
-#bar button{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:18px;flex:0 1 44px;min-width:0}
-#bar button.on{background:var(--tint);color:var(--accent)}
-#hl{display:contents}
-#hl i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
-#hl button.on i{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent)}
-#none{display:none}
-
-/* sheets */
-dialog{margin:auto auto 0;bottom:var(--kb,0px);width:100%;max-width:100%;max-height:calc(var(--vh,100dvh)*.9);border:0;border-radius:24px 24px 0 0;background:var(--sheet);color:var(--text);padding:8px 16px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto;outline:0}
-dialog::backdrop{background:rgba(5,8,18,.45)}
-dialog[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
-@keyframes up{from{transform:translateY(28px);opacity:0}}
-.sh{display:flex;align-items:center;justify-content:space-between;min-height:48px}
-.sh h2{font-size:19px;letter-spacing:-.01em}
-.grp{background:var(--fill);border-radius:16px;margin-bottom:14px;overflow:hidden}
-.it{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;text-align:left;text-decoration:none;color:inherit;outline-offset:-2px}
-.it+.it{border-top:1px solid var(--line)}
-.it>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.it small,.note{display:block;font-size:13px;color:var(--muted)}
-.it svg{color:var(--accent)}
-.it.red,.it.red svg{color:var(--red)}
-.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:0 4px 6px}
-.note{margin:0 4px 14px}
-.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:14px}
-.seg button{flex:1;min-height:40px;border-radius:10px;font-size:14px;font-weight:600}
-.seg [aria-pressed=true]{background:var(--sheet);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--accent);color:var(--on);font-weight:600;margin-bottom:8px}
-.btn.plain{background:var(--fill);color:var(--text)}
-.btn.red{background:var(--red);color:#fff}[data-theme=dark] .btn.red{color:#1a0000}
-.inp{width:100%;height:50px;border-radius:14px;background:var(--fill);padding:0 14px;margin-bottom:12px;font-size:16px}
-.legal{text-align:center;font-size:13px;color:var(--muted);padding-top:4px}
-#toast{position:fixed;z-index:9;left:50%;bottom:calc(max(90px,env(safe-area-inset-bottom)) + var(--kb,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:44px;display:flex;align-items:center;gap:14px;font-size:14px;width:max-content;max-width:calc(100vw - 32px)}
-#toast button{font-weight:700;min-height:40px;text-decoration:underline}
-
-@media(max-width:799px){body.open #list{display:none}body.open #edit{display:flex}}
-@media(min-width:800px){
-#app{grid-template-columns:330px minmax(0,1fr)}
-#list{border-right:1px solid var(--line)}
-#edit{display:flex}#back{display:none}#folderBtn{margin-left:10px}
-.row.on{background:var(--tint)}
-@media(hover:hover){.row:not(.on):hover,.ib:hover,#bar button:not(.on):hover{background:var(--fill)}}
-#page{padding:4vh 48px 30vh}#title{font-size:34px}
-dialog{margin:auto;bottom:0;max-width:430px;border-radius:24px;padding-bottom:20px}
-body:not(.open) #edit>:not(#none){display:none}
-body:not(.open) #none{display:grid;place-items:center;flex:1;color:var(--muted)}
+/* ===== vLin shared styles. The same block is in Cedar, Altar, Deeper, Write and FirstIndex: change it in all five. Each app sets its own --accent below. ===== */
+:root {
+  --bg: #F7F4EE; --card: #FFFFFF; --soft: #EFEBE2; --text: #1D241F; --muted: #646C66;
+  --line: rgba(29,36,31,.09); --accent: #2C6A4A; --on-accent: #FFFFFF; --accent-soft: #E2EFE6;
+  --sage: #2C6A4A; --sage-soft: #E2EFE6; --gold: #8A5F0E; --gold-soft: #F8EDD3; --blue: #2F5F8F; --blue-soft: #E3EDF7; --danger: #B3362D;
+  --glass: rgba(255,255,255,.86); --shadow: 0 8px 28px rgba(40,50,42,.10);
+  --serif: ui-serif, "New York", Georgia, serif;
+  --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px));
+  color-scheme: light;
 }
-/* phones: the toolbar belongs to the keyboard, so it shows only while typing */
-@media(pointer:coarse){
-body:not(.typing) #bar{display:none}
-body.kb #bar{left:0;right:0;bottom:0;transform:none;max-width:none;justify-content:space-around;border-radius:0;border-width:1px 0 0;box-shadow:none;padding:2px 6px}
-body.dock #bar{position:static;order:0;transform:none;max-width:none;justify-content:space-around;border-radius:0;border-width:0 0 1px;box-shadow:none;padding:0 6px 4px;background:var(--bg)}
-body.dock #edit header{order:-1}body.dock #page{order:1}
+:root[data-theme="dark"] {
+  --bg: #0F1411; --card: #19201B; --soft: #232C26; --text: #EFF2EC; --muted: #9FAAA1;
+  --line: rgba(239,242,236,.10); --accent: #86CBA2; --on-accent: #0D1A12; --accent-soft: #1E3327;
+  --sage: #86CBA2; --sage-soft: #1E3327; --gold: #E8BF66; --gold-soft: #332A16; --blue: #93BEE8; --blue-soft: #1B2A39; --danger: #F08A80;
+  --glass: rgba(27,35,30,.88); --shadow: 0 10px 30px rgba(0,0,0,.45);
+  color-scheme: dark;
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; font-size: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font-family: var(--serif); font-size: 2rem; line-height: 1.12; letter-spacing: -.02em; }
+h2 { font-size: 1.05rem; margin: 26px 2px 10px; }
+a { color: var(--accent); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, .btn { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button:active, .btn:active, a.row:active { transform: scale(.975); }
+button, .btn, .row, .hero { transition: transform .12s ease, background-color .2s ease; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: .85; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Header: title on the left; on the first page, the app's icon and name on the right */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 18px; }
+.sub { color: var(--muted); font-size: .95rem; }
+.brand { display: grid; justify-items: center; gap: 5px; flex-shrink: 0; font-size: .72rem; font-weight: 700; line-height: 1; color: var(--muted); }
+.logo, .appicon { display: block; width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; box-shadow: 0 0 0 1px var(--line); }
+.appicon { stroke: none; }
+.round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); flex-shrink: 0; }
+
+.card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.hero { display: block; width: 100%; text-align: left; text-decoration: none; color: var(--on-accent); background: var(--accent); border-radius: 28px; padding: 22px; box-shadow: var(--shadow); }
+.hero small { display: block; font-weight: 700; opacity: .9; font-size: .82rem; }
+.hero strong { display: block; font-family: var(--serif); font-size: 1.65rem; line-height: 1.18; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.hero span { display: block; opacity: .92; font-size: .95rem; }
+.bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; margin-top: 16px; }
+.bar i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
+
+.seg { display: inline-flex; max-width: 100%; background: var(--soft); border-radius: 14px; padding: 3px; gap: 2px; }
+.seg button { min-height: 40px; min-width: 52px; padding: 0 14px; border-radius: 11px; font-size: .86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #3A463E; }
+
+.row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; text-align: left; text-decoration: none; color: inherit; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); }
+.row + .row { margin-top: 10px; }
+.grow { flex: 1; min-width: 0; }
+.row b { display: block; line-height: 1.3; }
+.row .sub { display: block; font-size: .85rem; }
+.row > svg:last-child { color: var(--muted); width: 18px; height: 18px; }
+.clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.badge, .avatar { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+.badge.sage { background: var(--sage-soft); color: var(--sage); }
+.badge.gold { background: var(--gold-soft); color: var(--gold); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.avatar { position: relative; overflow: hidden; border-radius: 50%; font-weight: 700; font-size: .92rem; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.author { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.author > span:last-child { min-width: 0; }
+.author b, .author .sub { display: block; line-height: 1.35; }
+
+.search { position: relative; margin-bottom: 12px; }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { display: block; width: 100%; min-height: 50px; border: 0; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); padding: 0 18px 0 48px; font-size: max(16px, 1.05rem); -webkit-appearance: none; appearance: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 8px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 99px; background: var(--soft); font-weight: 600; font-size: .9rem; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 20px; line-height: 1.3; border-radius: 99px; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; color: var(--text); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.danger { color: var(--danger); }
+.btn.small { min-height: 46px; padding: 4px 16px; font-size: .92rem; }
+.btn.wide { width: 100%; }
+.link { min-height: 44px; padding: 0 10px; color: var(--accent); font-weight: 600; font-size: .95rem; }
+.pair { display: flex; gap: 10px; } .pair .btn { flex: 1; }
+.stack > * + * { margin-top: 10px; }
+.hint { font-size: .85rem; color: var(--muted); margin: 10px 4px 0; }
+.notice { background: var(--gold-soft); color: var(--text); border-radius: 20px; padding: 14px 16px; font-size: .92rem; margin-bottom: 14px; }
+.empty { text-align: center; color: var(--muted); padding: 34px 20px; }
+.empty svg { width: 36px; height: 36px; margin-bottom: 8px; }
+details.card { padding: 0; }
+summary { list-style: none; cursor: pointer; min-height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary svg { transform: rotate(180deg); }
+.more { padding: 0 20px 20px; }
+
+/* Me */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stats div { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); text-align: center; padding: 14px 6px; }
+.stats b { display: block; font-size: min(1.5rem, 6.2vw); font-family: var(--serif); }
+.stats span { display: block; font-size: .8rem; color: var(--muted); }
+.setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; min-height: 52px; }
+.setting + .setting { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.ready { display: flex; align-items: center; gap: 6px; color: var(--sage); font-weight: 600; font-size: .92rem; }
+.ready svg { width: 18px; height: 18px; animation: pop .3s ease; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.card.about { margin-top: 26px; }
+.foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 28px 0 4px; color: var(--muted); font-size: .85rem; }
+.foot .logo { width: 26px; height: 26px; border-radius: 8px; }
+
+/* Forms */
+textarea { display: block; width: 100%; min-height: 110px; resize: vertical; border: 0; border-radius: 16px; background: var(--soft); padding: 14px; font-size: max(16px, 1.05rem); line-height: 1.5; }
+.google { background: var(--card); box-shadow: var(--shadow); }
+.google svg { stroke: none; }
+.or { text-align: center; color: var(--muted); margin: 14px 0; }
+.field { display: block; font-size: .9rem; font-weight: 600; }
+.field input, .field textarea { display: block; width: 100%; margin-top: 6px; border: 0; border-radius: 16px; background: var(--soft); font-size: max(16px, 1.05rem); font-weight: 400; }
+.field input { min-height: 50px; padding: 0 14px; }
+.error { color: var(--danger); font-size: .9rem; }
+.error:empty { display: none; }
+.swaps { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+
+/* Bottom bar */
+.dock { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: var(--dock-b); width: min(calc(100% - 24px), 440px); display: flex; align-items: center; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.dock a { position: relative; flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: min(.7rem, 3.1vw); font-weight: 600; }
+.dock a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.dock .main { flex: 1; min-height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: min(1rem, 4.4vw); white-space: nowrap; }
+/* Out of the way while typing. It waits a moment before returning, so it never lands under a finger. */
+@media (pointer: coarse) {
+  .dock { transition: visibility 0s .3s; }
+  body:has(:is(textarea, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])):focus) .dock { visibility: hidden; transition-delay: 0s; }
+}
+
+/* Sheets */
+dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 88dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); color: inherit; overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; animation: sheet .24s ease; }
+dialog::backdrop { background: rgba(0,0,0,.42); }
+@keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+html:has(dialog[open]) { overflow: hidden; }
+.sheethead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 10px; }
+.sheethead h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; outline: 0; }
+.sheetbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px calc(env(safe-area-inset-bottom) + 24px); }
+
+.toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 84px); width: max-content; max-width: calc(100% - 36px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 22px; font-size: .9rem; font-weight: 600; text-align: center; }
+.enter { animation: enter .22s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+/* ===== end of vLin shared styles ===== */
+/* Write */
+:root { --accent: #2F57C8; --accent-soft: #E3E9FA; --y: #FBE9A6; --g: #CDEBCF; --b: #CFE3F8; --p: #F9D5DE; }
+:root[data-theme="dark"] { --accent: #9DB6FF; --on-accent: #0A1430; --accent-soft: #1F2A47; --y: #5A4A12; --g: #23492F; --b: #234264; --p: #5E2C3C; }
+html, body { height: 100%; overflow: hidden; }
+#app { position: fixed; top: var(--top, 0px); left: 0; right: 0; height: var(--vh, 100dvh); display: grid; grid-template-columns: minmax(0, 1fr); }
+
+/* Notes and Me */
+#list { position: relative; min-height: 0; min-width: 0; }
+.pane { height: 100%; overflow: hidden auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top) + 18px) max(18px, calc((100% - 564px) / 2)) calc(env(safe-area-inset-bottom) + 112px); }
+.dock { position: absolute; }
+#chips { padding-bottom: 12px; }
+#chips .chip { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chips .add { background: none; color: var(--accent); padding: 0 8px; }
+.folderline { display: flex; align-items: center; justify-content: space-between; min-height: 46px; margin: 0 2px 10px; }
+.folderline h2 { margin: 0; }
+#rows h2:first-child { margin-top: 6px; }
+.row time { color: var(--text); opacity: .75; margin-right: 6px; }
+.row.on { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+
+.dock .main { flex: 1.35; }
+
+/* Editor */
+#edit { display: none; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); padding-top: env(safe-area-inset-top); position: relative; }
+#edit header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 8px; }
+#folderBtn { margin-right: auto; max-width: 46vw; }
+#folderBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#folderBtn svg { width: 18px; height: 18px; color: var(--muted); }
+#pin[aria-pressed="true"] { color: var(--accent); } #pin[aria-pressed="true"] svg { fill: currentColor; }
+#page { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 22px 40vh; cursor: text; }
+#page > * { display: block; width: 100%; max-width: 640px; margin: 0 auto; outline: 0; }
+#title, #ed { caret-color: var(--accent); }
+#title { min-height: 0; padding: 0; border-radius: 0; background: none; font-family: var(--serif); font-size: 2rem; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; resize: none; overflow: hidden; margin-bottom: 10px; text-wrap: pretty; }
+#ed { font-size: 1.08rem; line-height: 1.6; min-height: 50vh; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+#ed.blank::before { content: "Start writing"; color: var(--muted); position: absolute; pointer-events: none; }
+#ed ul, #ed ol { padding-left: 26px; margin: 4px 0; }
+#ed li { margin: 3px 0; }
+#ed li::marker { color: var(--accent); }
+#ed ul.check { list-style: none; padding-left: 0; }
+#ed ul.check > li { position: relative; padding-left: 34px; }
+#ed ul.check > li::before { content: ""; position: absolute; left: 2px; top: .2em; width: 20px; height: 20px; border-radius: 7px; border: 1.8px solid var(--muted); cursor: pointer; }
+#ed ul.check > li[data-done] { color: var(--muted); text-decoration: line-through; }
+#ed ul.check > li[data-done]::before { background: var(--accent); border-color: var(--accent); }
+#ed ul.check > li[data-done]::after { content: ""; position: absolute; left: 9px; top: calc(.2em + 4px); width: 5px; height: 9px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(42deg); pointer-events: none; }
+#ed [style*="background-color"] { border-radius: 3px; color: inherit; }
+#ed [style*="255, 224, 102"] { background-color: var(--y) !important; }
+#ed [style*="181, 236, 174"] { background-color: var(--g) !important; }
+#ed [style*="179, 214, 255"] { background-color: var(--b) !important; }
+#ed [style*="255, 196, 218"] { background-color: var(--p) !important; }
+#bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--dock-b); display: flex; padding: 6px; border-radius: 30px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); z-index: 2; max-width: calc(100% - 16px); }
+#bar button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex: 0 1 46px; min-width: 0; }
+#bar button.on { background: var(--accent-soft); color: var(--accent); }
+#hl { display: contents; }
+#hl i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); }
+#hl button.on i { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+#none { display: none; }
+
+/* Sheets */
+dialog { bottom: var(--kb, 0px); max-height: calc(var(--vh, 100dvh) * .9); outline: 0; }
+.group { padding: 0; overflow: hidden; margin-bottom: 14px; }
+.it { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 18px; text-align: left; text-decoration: none; color: inherit; outline-offset: -2px; }
+.it + .it { border-top: 1px solid var(--line); }
+.it > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.it small { display: block; font-size: .85rem; color: var(--muted); }
+.it svg { color: var(--accent); }
+.it.red, .it.red svg { color: var(--danger); }
+.sheetbody > p.sub { margin: 0 2px 14px; }
+.sheetbody > .field { margin-bottom: 14px; } .sheetbody > form:not(.card) > .field input { background: var(--card); margin-bottom: 14px; }
+.sheetbody > .btn + .btn, form > .btn + .btn { margin-top: 10px; }
+.btn.red { background: var(--danger); color: #fff; } [data-theme="dark"] .btn.red { color: #2A0806; }
+.toast { bottom: calc(max(96px, env(safe-area-inset-bottom)) + var(--kb, 0px)); }
+.toast:has(button) { display: flex; align-items: center; gap: 14px; padding: 0 18px; }
+.toast button { font-weight: 700; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 799px) { body.open #list { display: none; } body.open #edit { display: flex; } }
+@media (min-width: 800px) {
+  #app { grid-template-columns: 390px minmax(0, 1fr); }
+  #list { border-right: 1px solid var(--line); }
+  #edit { display: flex; } #back { display: none; }
+  #page { padding: 3vh 48px 30vh; }
+  .chips { flex-wrap: wrap; }
+  body:not(.open) #edit > :not(#none) { display: none; }
+  body:not(.open) #none { display: grid; place-items: center; flex: 1; color: var(--muted); }
+}
+/* Phones: the toolbar belongs to the keyboard, so it shows only while typing */
+@media (pointer: coarse) {
+  body:not(.typing) #bar { display: none; }
+  body.kb #bar { left: 0; right: 0; bottom: 0; transform: none; max-width: none; justify-content: space-around; border-radius: 0; border-width: 1px 0 0; box-shadow: none; padding: 2px 6px; background: var(--card); }
+  body.dock-top #bar { position: static; order: 0; transform: none; max-width: none; justify-content: space-around; border-radius: 0; border-width: 0 0 1px; box-shadow: none; padding: 0 6px 4px; background: var(--bg); }
+  body.dock-top #edit header { order: -1; } body.dock-top #page { order: 1; }
+}
+/* Beside an open note on a tablet, the bar is nowhere near the keyboard's text, so it stays. */
+@media (pointer: coarse) and (min-width: 800px) { .dock { visibility: visible !important; } }
 </style>
 </head>
 <body>
-<svg hidden><defs>
-<symbol id="logo" viewBox="0 0 180 180"><rect width="180" height="180" fill="#0b0b0d" stroke="none"/><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></symbol>
-</defs></svg>
 <div id="app">
-<section id="list" aria-label="Notes">
-  <header><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Write</div>
-  <button class="ib" id="folderMenu" aria-label="Folder options" hidden><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
-  <button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button></header>
-  <input id="q" type="search" placeholder="Search" aria-label="Search notes" autocomplete="off">
-  <div id="chips" role="group" aria-label="Folders"></div>
-  <div id="rows"></div>
-  <button id="status"></button>
-  <button id="new" aria-label="New note"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14" stroke-width="2.2"/></svg></button>
-</section>
+<main id="list">
+  <section id="notes" class="pane" aria-label="Notes">
+    <header class="head"><div><h1 id="hello">Hello</h1><p class="sub">One note at a time.</p></div><div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="46" height="46">Write</div></header>
+    <p id="status" class="notice" role="status" hidden></p>
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off" enterkeyhint="search"></div>
+    <div id="chips" class="chips" role="group" aria-label="Folders"></div>
+    <div class="folderline" id="folderLine" hidden><h2 id="folderName" class="clip"></h2><button class="round" id="folderMenu" aria-label="Folder options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button></div>
+    <div id="rows"></div>
+  </section>
+  <section id="me" class="pane" aria-label="Me" hidden></section>
+  <nav class="dock" aria-label="Main">
+    <a href="#/notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Notes</span></a>
+    <button class="main" id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New note</button>
+    <a href="#/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Me</span></a>
+  </nav>
+</main>
 <section id="edit" aria-label="Editor">
   <header>
-    <button class="ib" id="back" aria-label="Back to notes"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
-    <button id="folderBtn" aria-label="Move to folder"></button>
-    <button class="ib" id="pin" aria-label="Pin note"><svg viewBox="0 0 24 24"><path d="M9 4h6l-.7 6 3.2 3.5h-11L9.700 10zM12 13.500V20"/></svg></button>
-    <button class="ib" id="more" aria-label="Note options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+    <button class="round" id="back" aria-label="Back to notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="btn small" id="folderBtn" aria-label="Move to folder"></button>
+    <button class="round" id="pin" aria-label="Pin note"><svg viewBox="0 0 24 24"><path d="M9 4h6l-.7 6 3.2 3.5h-11L9.700 10zM12 13.500V20"/></svg></button>
+    <button class="round" id="more" aria-label="Note options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
   </header>
   <div id="page">
     <textarea id="title" rows="1" placeholder="Title" aria-label="Title" enterkeyhint="next"></textarea>
@@ -179,8 +304,8 @@ body.dock #edit header{order:-1}body.dock #page{order:1}
   <div id="none">Pick a note, or start a new one.</div>
 </section>
 </div>
-<dialog id="dlg" tabindex="-1"></dialog>
-<div id="toast" role="status" hidden></div>
+<dialog id="dlg" tabindex="-1" aria-modal="true"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script type="module">
 /* ---------------------------------------------------------------
@@ -197,7 +322,19 @@ const firebaseConfig = {
 };
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const APP_URL = 'https://victor-v-lin.github.io/Write/';
-const VERSION = '1.0';
+const VERSION = '1.1';
+/* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
+const VLIN_APPS = [
+  { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
+  { name: 'Altar', about: 'Pray with friends and family', icon: '<rect width="512" height="512" fill="#8F5A2E"/><g transform="translate(48 56) scale(13)" fill="none" stroke="#FBEBD3" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4a3.2 3.2 0 0 0 6.4 0C19.2 9.2 17.8 7.2 16 4.5zM7.5 18.5h17M10 18.5v7M22 18.5v7M6.5 25.5h19"/></g>' },
+  { name: 'Deeper', about: 'Conversation starters that go deeper', icon: '<rect width="512" height="512" fill="#176B7D"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M178 116h156a66 66 0 0 1 66 66v106a66 66 0 0 1-66 66h-44l-34 50-34-50h-44a66 66 0 0 1-66-66V182a66 66 0 0 1 66-66z"/><path fill="none" stroke="#176B7D" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M196 210l60 60 60-60"/>' },
+  { name: 'Write', about: 'A quiet, fast place for your notes', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></g>' },
+  { name: 'FirstIndex', about: 'Learn investing from the very beginning', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="#30d158"><rect x="42" y="102" width="24" height="40" rx="12" opacity=".35"/><rect x="78" y="72" width="24" height="70" rx="12" opacity=".65"/><rect x="114" y="38" width="24" height="104" rx="12"/></g>' }
+].map(a => ({ ...a, url: `https://victor-v-lin.github.io/${a.name}/` }));
+const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
+const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
+/* ===== end of vLin shared ===== */
+
 
 const $ = id => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => {
@@ -206,11 +343,14 @@ const h = (tag, props = {}, ...kids) => {
   e.append(...kids.filter(k => k != null && k !== false)); return e;
 };
 const I = {
-  share: 'M12 15V4M8 7.500 12 3.500l4 4M5 12v7h14v-7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', folder: 'M4 7a1 1 0 0 1 1-1h4.500l2 2.500H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z',
-  copy: 'M9 9h11v11H9zM15 9V4H4v11h5', down: 'M12 4v11M8 11.500l4 4 4-4M5 20h14', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5s6.300 1.500 7 5', check: 'm5 12.500 4.500 4.500L19 7.500',
-  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', edit: 'M5 19l1-4L16.500 4.500l3 3L9 18z', back: 'M5 9h9a5 5 0 0 1 0 10H9M8.500 5.500 5 9l3.500 3.500', bul: 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01', chk: 'm3.500 6 1.500 1.500L8 4.500M12 6h8.500M3.500 16l1.500 1.500L8 14.500M12 16h8.500', hl: 'M8 14l-2.500 5h5L12 17M8 14l8-9.500 4 3.500-8 9zM4 21.500h16', x: 'M6 6l12 12M18 6 6 18', off: 'M5 19 19 5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'
+  share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2 2 0 0 0 13 4H6a2 2 0 0 0-2 2v7a2 2 0 0 0 1.5 2"/>', down: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>', check: '<path d="M20 6L9 17l-5-5"/>', chev: '<path d="M6 9l6 6 6-6"/>', next: '<path d="M9 5l7 7-7 7"/>', out: '<path d="M8 16L18 6M9 6h9v9"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', pin: '<path d="M9 4h6l-.7 6 3.2 3.5h-11L9.7 10zM12 13.5V20"/>', undo: '<path d="M5 9h9a5 5 0 0 1 0 10H9M8.5 5.5 5 9l3.5 3.5"/>',
+  bul: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', chk: '<path d="m3.5 6 1.5 1.5L8 4.5M12 6h8.5M3.5 16l1.5 1.5L8 14.5M12 16h8.5"/>', hl: '<path d="M8 14l-2.5 5h5L12 17M8 14l8-9.5 4 3.5-8 9zM4 21.5h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', off: '<path d="M5 19 19 5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>'
 };
-const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', I[n]); s.append(p); return s; };
+const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const icon = n => { const t = document.createElement('template'); t.innerHTML = svg(n); return t.content.firstChild; };
+const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const ls = { get(k) { try { return localStorage.getItem('write.' + k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem('write.' + k) : localStorage.setItem('write.' + k, v) } catch {} } };
 const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('');
 
@@ -317,25 +457,31 @@ const when = t => {
 };
 function render() {
   if (folder && !folders().some(f => f.id === folder)) folder = '';
-  const chip = (id, name) => { const b = h('button', { textContent: name, onclick() { folder = id; render(); } }); b.setAttribute('aria-pressed', folder === id); return b; };
+  const chip = (id, name) => { const b = h('button', { className: 'chip', textContent: name, onclick() { folder = id; render(); } }); b.setAttribute('aria-pressed', folder === id); return b; };
   const x = $('chips').scrollLeft;
-  $('chips').replaceChildren(chip('', 'All'), ...folders().map(f => chip(f.id, f.name)), h('button', { className: 'add', textContent: '+ Folder', onclick: () => nameFolder() }));
-  $('chips').scrollLeft = x; $('folderMenu').hidden = !folder;
+  $('chips').replaceChildren(chip('', 'All'), ...folders().map(f => chip(f.id, f.name)), h('button', { className: 'chip add', textContent: '+ Folder', onclick: () => nameFolder() }));
+  $('chips').scrollLeft = x; $('folderLine').hidden = !folder; $('folderName').textContent = items.get(folder)?.name || '';
   const q = query.trim().toLowerCase();
   let ns = notes().filter(n => (!folder || n.folder === folder) && (!q || (n.title + '\n' + textOf(n)).toLowerCase().includes(q))).sort((a, b) => b.m - a.m);
   const row = n => {
     const t = textOf(n), s = n.title.trim() ? t : t.split('\n').slice(1).join(' '), at = q ? s.toLowerCase().indexOf(q) : -1;
-    const b = h('button', { className: 'row' + (n.id === cur ? ' on' : ''), onclick: () => open(n.id) }, h('b', { textContent: nameOf(n) }), h('span', {}, h('time', { textContent: when(n.m) }), s.slice(Math.max(0, at - 20), Math.max(0, at - 20) + 120).replace(/\s+/g, ' ')));
+    const b = h('button', { className: 'row' + (n.id === cur ? ' on' : ''), onclick: () => open(n.id) }, h('span', { className: 'badge' + (n.pinned ? ' gold' : '') }, icon(n.pinned ? 'pin' : 'edit')), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: nameOf(n) }), h('span', { className: 'sub clip' }, h('time', { textContent: when(n.m) }), s.slice(Math.max(0, at - 20), Math.max(0, at - 20) + 120).replace(/\s+/g, ' '))), icon('next'));
     return b;
   };
   const pins = ns.filter(n => n.pinned), rest = ns.filter(n => !n.pinned), out = [];
   if (pins.length) out.push(h('h2', { textContent: 'Pinned' }), ...pins.map(row), rest.length ? h('h2', { textContent: 'Notes' }) : null);
   out.push(...rest.map(row));
-  if (!ns.length) out.push(h('div', { className: 'empty' }, h('b', { textContent: q ? 'No matches' : folder ? 'This folder is empty' : 'Nothing written yet' }), q ? 'Try a different word.' : 'Tap + to start a note.'));
-  $('rows').replaceChildren(...out.filter(Boolean)); paintStatus();
+  if (!ns.length) out.push(h('div', { className: 'empty' }, icon('edit'), h('p', { textContent: q ? 'No notes match. Try a different word.' : folder ? 'This folder is empty.' : 'Write an idea, a list or something to remember.' })));
+  $('rows').replaceChildren(...out.filter(Boolean)); paintStatus(); if (tab() === 'me') paintStats();
 }
-const statusText = () => memoryOnly ? 'Not saving on this device' : { off: 'Saved on this device', connecting: 'Connecting…', busy: 'Syncing…', ok: 'Synced', offline: 'Offline. Saved on this device', denied: 'Sync blocked. Check Firestore rules', error: 'Sync paused. Saved on this device' }[sync];
-const paintStatus = () => { $('status').textContent = statusText(); const s = $('syncLine'); if (s) s.textContent = statusText(); };
+const SYNC_TEXT = { busy: 'Syncing…', connecting: 'Syncing…', off: 'Syncing…', offline: 'Offline. Changes are saved here and will sync later.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', error: 'Sync is paused. Your changes are safe on this device.' };
+const syncLine = () => sync === 'ok' ? `<span class="ready">${svg('check')} Synced to your account</span>` : `<span class="sub">${SYNC_TEXT[sync]}</span>`;
+/* The notes page stays quiet unless something needs attention. */
+const paintStatus = () => {
+  const warn = memoryOnly ? 'This device is not saving notes. Check its free storage.' : user && (sync === 'denied' || sync === 'error') ? SYNC_TEXT[sync] : '';
+  if ($('status').textContent !== warn) $('status').textContent = warn; $('status').hidden = !warn;
+  const s = $('syncLine'), l = syncLine(); if (s && s.innerHTML !== l) s.innerHTML = l;
+};
 const setSync = s => { sync = s; paintStatus(); };
 
 /* ---------- editor ---------- */
@@ -350,8 +496,8 @@ function fill() {
 }
 function head() {
   const n = note(); if (!n) return;
-  $('folderBtn').textContent = items.get(n.folder)?.name || 'No folder';
-  $('pin').classList.toggle('on', !!n.pinned); $('pin').setAttribute('aria-pressed', !!n.pinned);
+  $('folderBtn').replaceChildren(icon('folder'), h('span', { textContent: items.get(n.folder)?.name || 'No folder' }));
+  $('pin').setAttribute('aria-pressed', !!n.pinned);
 }
 function open(id, fresh) {
   if (cur && cur !== id) leave();
@@ -366,7 +512,18 @@ function leave() { /* tidy up: a note nobody typed in is not kept */
 }
 function close() { if (!cur) return; leave(); cur = null; document.body.classList.remove('open'); document.activeElement?.blur?.(); render(); }
 const goBack = () => { if (history.state?.note && innerWidth < 800) history.back(); else close(); };
-addEventListener('popstate', () => { if ($('dlg').open) $('dlg').close(); close(); });
+/* Tabs live in the address. Changing tab beside an open note leaves the note alone. */
+const tab = () => location.hash === '#/me' ? 'me' : 'notes';
+let shown = '';
+function showTab() {
+  const now = tab(), again = now === shown; shown = now;
+  $('notes').hidden = now !== 'notes'; $('me').hidden = now !== 'me';
+  for (const a of document.querySelectorAll('.dock a')) a.hash === '#/' + now ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  if (now === 'me') { paintMe(); initFirebase(); }
+  if (!again) { const p = $(now); p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); }
+}
+addEventListener('popstate', () => { if ($('dlg').open) $('dlg').close(); if (tab() === shown) close(); else showTab(); });
+document.querySelector('.dock').addEventListener('click', e => { if (e.target.closest('[aria-current]')) $(tab()).scrollTo({ top: 0, behavior: 'smooth' }); });
 function flush() {
   if (!saveT) return; clearTimeout(saveT); saveT = 0;
   const n = note(); if (!n) return;
@@ -376,6 +533,7 @@ function flush() {
 const changed = () => { blank(); clearTimeout(saveT); saveT = setTimeout(flush, 350); };
 function create() {
   const n = { id: uid(), k: 'n', title: '', body: '', folder, pinned: false, trashed: 0, created: Date.now(), m: Date.now(), u: Date.now() };
+  if (tab() === 'me') { history.pushState(null, '', '#/notes'); showTab(); }
   items.set(n.id, n); query = $('q').value = ''; open(n.id, true);
 }
 title.oninput = () => { if (/\n/.test(title.value)) title.value = title.value.replace(/\s*\n\s*/g, ' '); grow(); changed(); };
@@ -413,7 +571,7 @@ function format(a) {
 }
 function highlight(k) { ed.focus(); cmd('styleWithCSS', true); cmd('hiliteColor', k ? HL[k] : 'transparent'); cmd('styleWithCSS', false); changed(); showHl = false; buildBar(); }
 let showHl = false;
-const BAR = [['bold', 'Bold', h('b', { textContent: 'B' })], ['italic', 'Italic', h('i', { textContent: 'I', style: 'font-family:Georgia,serif' })], ['underline', 'Underline', h('u', { textContent: 'U' })], ['hl', 'Highlight'], ['bul', 'Bullet list'], ['chk', 'Checklist'], ['undo', 'Undo', icon('back')]];
+const BAR = [['bold', 'Bold', h('b', { textContent: 'B' })], ['italic', 'Italic', h('i', { textContent: 'I', style: 'font-family:Georgia,serif' })], ['underline', 'Underline', h('u', { textContent: 'U' })], ['hl', 'Highlight'], ['bul', 'Bullet list'], ['chk', 'Checklist'], ['undo', 'Undo', icon('undo')]];
 function buildBar() {
   const b = (label, kid, fn, k) => h('button', { 'aria-label': label, title: label, 'data-k': k, onclick: fn }, kid);
   $('bar').replaceChildren(...(showHl
@@ -475,28 +633,27 @@ document.addEventListener('keydown', e => {
 /* ---------- sheets ---------- */
 const dlg = $('dlg');
 function sheet(name, ...kids) {
-  dlg.replaceChildren(h('div', { className: 'sh' }, h('h2', { textContent: name }), h('button', { className: 'ib', 'aria-label': 'Close', onclick: () => dlg.close() }, icon('x'))), ...kids.filter(Boolean));
-  dlg.setAttribute('aria-label', name); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  dlg.replaceChildren(h('div', { className: 'sheethead' }, h('h2', { className: 'clip', textContent: name }), h('button', { className: 'round', 'aria-label': 'Close', onclick: () => dlg.close() }, icon('x'))), h('div', { className: 'sheetbody' }, ...kids.filter(Boolean)));
+  dlg.setAttribute('aria-label', name); if (!dlg.open) dlg.showModal();
 }
-dlg.onclick = e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); } };
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 const it = (ic, label, sub, fn, cls = '') => h('button', { className: 'it ' + cls, onclick: fn }, ic && icon(ic), h('span', {}, label, sub && h('small', { textContent: sub })));
-const grp = (...k) => h('div', { className: 'grp' }, ...k);
-const lbl = t => h('div', { className: 'lbl', textContent: t });
-const note_ = t => h('p', { className: 'note', textContent: t });
-const confirm_ = (t, msg, yes, fn) => sheet(t, note_(msg), h('button', { className: 'btn red', textContent: yes, onclick() { dlg.close(); fn(); } }), h('button', { className: 'btn plain', textContent: 'Cancel', onclick: () => dlg.close() }));
+const grp = (...k) => h('div', { className: 'card group' }, ...k);
+const note_ = t => h('p', { className: 'sub', textContent: t });
+const confirm_ = (t, msg, yes, fn) => sheet(t, note_(msg), h('button', { className: 'btn red wide', textContent: yes, onclick() { dlg.close(); fn(); } }), h('button', { className: 'btn wide', textContent: 'Cancel', onclick: () => dlg.close() }));
 let toastT; function toast(msg, act, fn) {
   clearTimeout(toastT); $('toast').replaceChildren(msg, ...(act ? [h('button', { textContent: act, onclick() { $('toast').hidden = true; fn(); } })] : [])); $('toast').hidden = false; toastT = setTimeout(() => $('toast').hidden = true, 5000);
 }
 function nameFolder(f, then) {
-  const i = h('input', { className: 'inp', value: f?.name || '', placeholder: 'Folder name', maxLength: 40, 'aria-label': 'Folder name', enterKeyHint: 'done' });
+  const i = h('input', { value: f?.name || '', maxLength: 40, enterKeyHint: 'done', autocomplete: 'off' });
   const go = e => { e.preventDefault(); const name = i.value.trim(); if (!name) return i.focus(); dlg.close();
     if (f) touch(f, { name }); else { const n = { id: uid(), k: 'f' }; touch(n, { name }); then ? then(n.id) : folder = n.id; } render(); head(); };
-  sheet(f ? 'Rename folder' : 'New folder', h('form', { onsubmit: go }, i, h('button', { className: 'btn', textContent: f ? 'Save' : 'Create folder' }))); i.focus();
+  sheet(f ? 'Rename folder' : 'New folder', h('form', { onsubmit: go }, h('label', { className: 'field' }, 'Name', i), h('button', { className: 'btn primary wide', textContent: f ? 'Save' : 'Create folder' }))); i.focus();
 }
 function moveTo() {
   const set = id => { flush(); touch(note(), { folder: id }); dlg.close(); head(); render(); };
   const n = note(), opt = (id, name) => { const b = it('folder', name, '', () => set(id)); if ((n.folder || '') === id) b.append(icon('check')); return b; };
-  sheet('Move to folder', grp(opt('', 'No folder'), ...folders().map(f => opt(f.id, f.name))), h('button', { className: 'btn plain', textContent: 'New folder', onclick: () => nameFolder(null, set) }));
+  sheet('Move to folder', grp(opt('', 'No folder'), ...folders().map(f => opt(f.id, f.name))), h('button', { className: 'btn wide', textContent: 'New folder', onclick: () => nameFolder(null, set) }));
 }
 async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('Copying is blocked in this browser.'); } }
 async function share(d, msg) {
@@ -515,8 +672,8 @@ function noteMenu() {
 function trash() {
   const t = live('n').filter(n => n.trashed).sort((a, b) => b.trashed - a.trashed);
   sheet('Recently deleted', note_(t.length ? 'Notes are removed for good after 30 days.' : 'Nothing here.'),
-    t.length && grp(...t.map(n => it('back', nameOf(n), 'Deleted ' + when(n.trashed) + '. Tap to restore', () => { touch(n, { trashed: 0 }); render(); trash(); }))),
-    t.length && h('button', { className: 'btn plain', textContent: 'Delete all now', onclick: () => confirm_('Delete for good?', `${t.length === 1 ? 'This note' : `These ${t.length} notes`} can't be recovered.`, 'Delete for good', () => { t.forEach(wipe); render(); }) }));
+    t.length && grp(...t.map(n => it('undo', nameOf(n), 'Deleted ' + when(n.trashed) + '. Tap to restore', () => { touch(n, { trashed: 0 }); render(); trash(); }))),
+    t.length && h('button', { className: 'btn wide', textContent: 'Delete all now', onclick: () => confirm_('Delete for good?', `${t.length === 1 ? 'This note' : `These ${t.length} notes`} can't be recovered.`, 'Delete for good', () => { t.forEach(wipe); render(); }) }));
 }
 function exportAll() {
   const md = notes().sort((a, b) => b.m - a.m).map(n => `# ${nameOf(n)}\n${items.get(n.folder) ? `Folder: ${items.get(n.folder).name}\n` : ''}\n${toText(n.body, true)}\n`).join('\n---\n\n');
@@ -525,47 +682,82 @@ function exportAll() {
 }
 function privacy() {
   sheet('Privacy', note_('Without an account, your notes stay in this browser on this device. Clearing the browser\'s data removes them.'),
-    note_('If you sign in with Google, your notes sync through Google Firebase, stored under your account. Access rules let only you open them in the app. They are encrypted in transit and on Google\'s servers, but not end to end, so vLin could technically reach them while running the service.'),
-    note_('Write receives your name, email and photo link from Google for sign-in. There are no ads and no analytics, and your notes are never sold.'),
-    note_('To erase a note, delete it, then clear Recently deleted. Signing out removes your synced notes from this device.'),
-    h('button', { className: 'btn plain', textContent: 'Back to settings', onclick: settings }));
+    note_('If you sign in, your notes sync through Google Firebase, stored under your account. Access rules let only you open them in the app. They are encrypted in transit and on Google\'s servers, but not end to end, so vLin could technically reach them while running the service.'),
+    note_('For sign-in, Write receives your email, and from Google your name and photo link. There are no ads and no analytics, and your notes are never sold.'),
+    note_('To erase a note, delete it, then clear Recently deleted. Signing out removes your synced notes from this device.'));
 }
-function settings() {
-  const theme = ls.get('theme') || 'auto', count = live('n').filter(n => n.trashed).length;
-  const seg = h('div', { className: 'seg', role: 'group', 'aria-label': 'Appearance' }, ...['auto', 'light', 'dark'].map(t => { const b = h('button', { textContent: t[0].toUpperCase() + t.slice(1), onclick() { ls.set('theme', t); applyTheme(); for (const c of b.parentNode.children) c.setAttribute('aria-pressed', c === b); } }); b.setAttribute('aria-pressed', t === theme); return b; }));
-  const acct = user ? grp(h('div', { className: 'it' }, icon('user'), h('span', {}, user.displayName || user.email, h('small', { textContent: user.email }), h('small', { id: 'syncLine', textContent: statusText() }))), it(null, 'Sign out', '', signOut))
-    : firebaseConfig.apiKey ? grp(it('user', 'Continue with Google', fb ? 'Syncs your notes, including those on this device' : navigator.onLine ? 'Getting ready…' : 'You are offline', signIn))
-    : grp(h('div', { className: 'it' }, icon('user'), h('span', {}, 'Saved on this device', h('small', { textContent: 'Google sign-in and sync are not connected yet' }))));
-  sheet('Settings', acct, lbl('Appearance'), seg,
-    grp(it('trash', 'Recently deleted', count ? `${count} note${count > 1 ? 's' : ''}` : '', trash), it('down', 'Export all notes', 'Markdown file', exportAll)),
-    lbl('More from vLin'), grp(h('a', { className: 'it', href: 'https://victor-v-lin.github.io/FirstIndex/', target: '_blank', rel: 'noopener' }, h('span', {}, 'FirstIndex', h('small', { textContent: 'Learn investing from the very beginning' })))),
-    grp(it('share', 'Share Write', '', () => share({ title: 'Write', text: 'Write, a quiet place for notes.', url: APP_URL }, 'Link copied')), it('lock', 'Privacy', '', privacy)),
-    h('p', { className: 'legal' }, `Write ${VERSION}`, h('br'), '© 2026 vLin. All rights reserved.'));
-}
-function applyTheme() {
-  const t = ls.get('theme') || 'auto', d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
-  document.documentElement.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = d ? '#0c0d10' : '#f6f7fa';
-}
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change', applyTheme);
 
-/* ---------- Google sign-in + Firestore sync ----------
+/* ---------- me ---------- */
+const avatar = (name, photo) => `<span class="avatar" aria-hidden="true">${esc(String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase())}${/^https:\/\//.test(photo || '') ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">` : ''}</span>`;
+document.addEventListener('error', e => { if (e.target.closest?.('.avatar')) e.target.remove(); }, true); /* initials show instead */
+const accountHtml = () => user ? `<div class="author">${avatar(user.displayName || user.email, user.photoURL)}<span><b class="clip">${esc(user.displayName || user.email || 'Signed in')}</b>${user.displayName ? `<span class="sub clip">${esc(user.email || '')}</span>` : ''}</span></div>
+    <p id="syncLine" role="status">${syncLine()}</p><button class="btn wide" data-act="out">Sign out</button>`
+  : fbFailed ? '<p class="sub">Connect to the internet to sign in.</p><button class="btn wide" data-act="retry">Try again</button>'
+  : !fbReady ? '<p class="sub">Checking your account…</p>'
+  : '<p class="sub">Keeps your notes and folders on all your devices, including the ones already here. The same account works in the other vLin apps.</p><button class="btn primary wide" data-act="signin">Sign in or create account</button>';
+const dataText = () => user ? 'Your notes are saved to your account and follow you to any device where you sign in. Signing out removes them from this device.' : 'Your notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.';
+const paintAccount = () => { if (tab() === 'me' && $('account')) { $('account').innerHTML = accountHtml(); $('dataText').textContent = dataText(); } };
+const statsHtml = () => { const n = notes(); return [[n.length, 'Notes'], [folders().length, 'Folders'], [n.filter(x => x.pinned).length, 'Pinned']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(''); };
+const paintStats = () => { if ($('stats')) $('stats').innerHTML = statsHtml(); };
+const seg = (act, value, options, label) => `<span class="seg" role="group" aria-label="${label}">${options.map(([v, t]) => `<button data-act="${act}" data-value="${v}" aria-pressed="${v === value}">${t}</button>`).join('')}</span>`;
+function paintMe() {
+  const open = $('me').querySelector('details')?.open, y = $('me').scrollTop, iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+  $('me').innerHTML = `<header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+    <div class="stats" id="stats">${statsHtml()}</div>
+    <h2>Account</h2><section class="card stack" id="account">${accountHtml()}</section>
+    <h2>Settings</h2>
+    <section class="card">
+      <div class="setting"><span>Appearance</span>${seg('theme', ls.get('theme') || 'auto', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
+      <div class="setting"><span>Text size</span>${seg('size', ls.get('size') || 'm', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
+    </section>
+    ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Write opens full screen like an app.</p></section>' : ''}
+    <h2>More from vLin</h2>
+    ${VLIN_APPS.filter(a => a.name !== 'Write').map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}">${appIcon(a)}<span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${svg('out')}</a>`).join('')}
+    <h2>Your data</h2>
+    <section class="card stack"><p class="sub" id="dataText">${dataText()}</p>
+      <button class="btn wide" data-act="export">Save a backup</button><button class="btn wide" data-act="trash">Recently deleted</button><button class="btn wide" data-act="privacy">Privacy</button></section>
+    <details class="card about"><summary>About Write ${svg('chev')}</summary><div class="more stack">
+      <p class="sub">A quiet, fast place for your notes: folders, checklists, highlights and pins. It works offline and syncs when you sign in.</p>
+      <p class="sub">Backups are Markdown files that open in any notes app. Version ${VERSION}.</p>
+      <button class="btn wide" data-act="share">Share Write</button></div></details>
+    <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26">Write by vLin, © 2026</p>`;
+  if (open) $('me').querySelector('details').open = true; $('me').scrollTop = y;
+}
+$('me').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const v = b.dataset.value;
+  ({ theme() { ls.set('theme', v); applyLook(); paintMe(); }, size() { ls.set('size', v); applyLook(); paintMe(); grow(); }, out: signOut, signin: () => signInSheet('in'), retry() { fbFailed = false; initFirebase(); paintAccount(); },
+    export: exportAll, trash, privacy, share: () => share({ title: 'Write', text: 'Write, a quiet place for notes.', url: APP_URL }, 'Link copied') })[b.dataset.act]?.();
+});
+const darkQuery = matchMedia('(prefers-color-scheme:dark)');
+function applyLook() {
+  const t = ls.get('theme') || 'auto', d = t === 'dark' || (t === 'auto' && darkQuery.matches);
+  document.documentElement.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = d ? '#0F1411' : '#F7F4EE';
+  document.documentElement.style.fontSize = { s: '92%', m: '100%', l: '115%' }[ls.get('size') || 'm'];
+}
+darkQuery.addEventListener('change', applyLook);
+const tellTime = () => { $('hello').textContent = greeting(); };
+setInterval(tellTime, 30000); document.addEventListener('visibilitychange', tellTime);
+
+/* ---------- Sign-in + Firestore sync ----------
    Path: apps/write/users/{uid}/items/{id}. Only changes since the last
    visit are downloaded, and each upload checks the server copy first. */
 let stop = null, pushT = 0, pushing = false;
 const WIRE = ['k', 'u', 'm', 'title', 'body', 'folder', 'pinned', 'trashed', 'created', 'name', 'gone'];
+var fbReady = false, fbFailed = false, fbLoading = false; /* var: the Me page may ask before this line runs */
 async function initFirebase() {
-  if (!firebaseConfig.apiKey || fb) return;
+  if (!firebaseConfig.apiKey || fb || fbLoading) return;
+  fbLoading = true; fbFailed = false;
   if (scope !== 'local') setSync(navigator.onLine ? 'connecting' : 'offline');
   try {
     const [a, u, f] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${FB}firebase-${m}.js`)));
     const app = a.initializeApp(firebaseConfig, 'write');
     fb = { u, f, auth: u.getAuth(app), db: f.getFirestore(app) };
-    if (dlg.open && dlg.getAttribute('aria-label') === 'Settings') settings();
     u.onAuthStateChanged(fb.auth, onUser);
-  } catch { if (scope !== 'local') setSync('offline'); }
+  } catch { fbFailed = true; if (scope !== 'local') setSync('offline'); paintAccount(); }
+  fbLoading = false;
 }
 async function onUser(u) {
-  stop?.(); stop = null; flush(); user = u;
+  stop?.(); stop = null; flush(); user = u; fbReady = true;
   const to = u ? u.uid : 'local';
   if (to !== scope) { scope = to; ls.set('scope', u ? to : null); await loadScope(); }
   if (u) { /* bring along notes written before signing in */
@@ -575,7 +767,7 @@ async function onUser(u) {
   }
   if (cur) items.has(cur) ? fill() : close();
   render(); if (u) { setSync('busy'); listen(); } else setSync('off');
-  if (dlg.open && dlg.getAttribute('aria-label') === 'Settings') settings();
+  paintAccount();
 }
 const col = () => fb.f.collection(fb.db, 'apps', 'write', 'users', user.uid, 'items');
 const why = e => setSync(e.code === 'permission-denied' ? 'denied' : !navigator.onLine || e.code === 'unavailable' ? 'offline' : 'error');
@@ -632,13 +824,31 @@ async function push() {
   } catch (e) { more = false; if (user) why(e); }
   finally { pushing = false; if (user) { const left = [...items.values()].some(i => i.dirty && (i.title || i.body || i.k === 'f' || i.gone)); if (left) { clearTimeout(pushT); pushT = setTimeout(push, more ? 600 : 3e4); } } }
 }
-async function signIn() {
-  if (!fb) { initFirebase(); return toast(navigator.onLine ? 'Still loading. Try again in a moment.' : 'Connect to the internet to sign in.'); }
-  try { const p = new fb.u.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await fb.u.signInWithPopup(fb.auth, p); dlg.close(); toast('Signed in'); }
-  catch (e) {
-    if (/popup-closed|cancelled-popup/.test(e.code)) return;
-    dlg.close(); toast({ 'auth/popup-blocked': 'Allow pop-ups for this site, then try again.', 'auth/unauthorized-domain': `Add ${location.hostname} to Firebase authorized domains.`, 'auth/operation-not-allowed': 'Turn on Google sign-in in Firebase.', 'auth/network-request-failed': 'No connection. Try again.' }[e.code] || 'Sign-in did not work. Try again.');
-  }
+const WRONG = 'That email and password don’t match. If you usually use Google, tap Continue with Google.';
+const ERR = { 'invalid-credential': WRONG, 'wrong-password': WRONG, 'user-not-found': WRONG, 'invalid-email': 'Please check your email address.', 'email-already-in-use': 'That email already has an account. Try signing in instead.', 'weak-password': 'Please use at least 6 characters.', 'password-does-not-meet-requirements': 'Please choose a stronger password.', 'too-many-requests': 'Too many tries. Wait a few minutes, then try again.', 'user-disabled': 'This account has been turned off.', 'network-request-failed': 'You seem to be offline. Please try again.', 'popup-blocked': 'Your browser blocked the Google window. Allow pop-ups, then try again.', 'unauthorized-domain': 'Sign-in isn’t set up for this web address yet.', 'operation-not-allowed': 'This way of signing in isn’t turned on yet.' };
+const FORM = { in: ['Welcome back', 'Sign in', [['up', 'New here? Create an account'], ['reset', 'Forgot password?']]], up: ['Create your account', 'Create account', [['in', 'Back to sign in']]], reset: ['Reset your password', 'Email me a link', [['in', 'Back to sign in']]] };
+function signInSheet(mode, email = '') {
+  const [name, button, swaps] = FORM[mode], { u, auth } = fb;
+  const error = h('p', { className: 'error', role: 'alert' });
+  const mail = h('input', { type: 'email', autocomplete: 'email', autocapitalize: 'none', required: true, value: email });
+  const pass = mode !== 'reset' && h('input', { type: 'password', autocomplete: mode === 'up' ? 'new-password' : 'current-password', required: true, minLength: mode === 'up' ? 6 : 0 });
+  let busy = false;
+  const run = async (work, done) => {
+    if (busy) return; busy = true; error.textContent = '';
+    try { await work(); dlg.close(); toast(done); }
+    catch (e) { const c = String(e?.code || '').replace('auth/', ''); if (!/popup-closed|cancelled-popup/.test(c)) error.textContent = ERR[c] || 'Something went wrong. Please try again.'; }
+    busy = false;
+  };
+  const google = h('button', { className: 'btn wide google', onclick: () => run(() => { const p = new u.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return u.signInWithPopup(auth, p); }, 'You’re signed in') });
+  google.innerHTML = GOOGLE + ' Continue with Google';
+  const submit = e => {
+    e.preventDefault(); const m = mail.value.trim();
+    if (mode === 'reset') run(async () => { try { await u.sendPasswordResetEmail(auth, m); } catch (x) { if (x?.code !== 'auth/user-not-found') throw x; } }, 'Check your email for a link');
+    else run(() => (mode === 'up' ? u.createUserWithEmailAndPassword : u.signInWithEmailAndPassword)(auth, m, pass.value), 'You’re signed in');
+  };
+  sheet(name, pass && google, pass && h('p', { className: 'or', textContent: 'or' }),
+    h('form', { className: 'card stack', onsubmit: submit }, h('label', { className: 'field' }, 'Email', mail), pass && h('label', { className: 'field' }, 'Password', pass), error, h('button', { className: 'btn primary wide', textContent: button })),
+    h('div', { className: 'swaps' }, ...swaps.map(([m, t]) => h('button', { className: 'link', textContent: t, onclick: () => signInSheet(m, mail.value.trim()) }))));
 }
 async function signOut() {
   flush(); await push(); const left = [...items.values()].filter(i => i.dirty).length;
@@ -647,7 +857,7 @@ async function signOut() {
 }
 
 /* ---------- start ---------- */
-$('new').onclick = create; $('back').onclick = goBack; $('settings').onclick = $('status').onclick = settings; $('folderBtn').onclick = moveTo; $('more').onclick = noteMenu;
+$('new').onclick = create; $('back').onclick = goBack; $('folderBtn').onclick = moveTo; $('more').onclick = noteMenu;
 $('pin').onclick = () => { flush(); const n = note(); touch(n, { pinned: !n.pinned }); head(); render(); };
 $('q').oninput = e => { query = e.target.value; render(); };
 $('folderMenu').onclick = () => { const f = items.get(folder); sheet(f.name, grp(it('edit', 'Rename', '', () => nameFolder(f)), it('trash', 'Delete folder', 'Its notes are kept', () => { dlg.close(); live('n').filter(n => n.folder === f.id).forEach(n => touch(n, { folder: '' })); wipe(f); folder = ''; render(); head(); }, 'red'))); };
@@ -664,7 +874,7 @@ function fit() {
   const kb = tall - vv.height > 120;
   root.style.setProperty('--vh', vv.height + 'px'); root.style.setProperty('--top', vv.offsetTop + 'px');
   root.style.setProperty('--kb', Math.max(0, root.clientHeight - vv.height - vv.offsetTop) + 'px');
-  document.body.classList.toggle('kb', kb); if (kb) document.body.classList.remove('dock');
+  document.body.classList.toggle('kb', kb); if (kb) document.body.classList.remove('dock-top');
   keepCaret();
 }
 /* keep the line being typed clear of the toolbar */
@@ -679,16 +889,16 @@ if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit)
 let blurT; /* inside another app's frame the keyboard cannot be measured, so dock the toolbar at the top there */
 ed.addEventListener('focus', () => {
   clearTimeout(blurT); document.body.classList.add('typing');
-  if (matchMedia('(pointer:coarse)').matches && self !== top && !document.body.classList.contains('kb')) document.body.classList.add('dock');
+  if (matchMedia('(pointer:coarse)').matches && self !== top && !document.body.classList.contains('kb')) document.body.classList.add('dock-top');
   setTimeout(keepCaret, 350);
 });
-ed.addEventListener('blur', () => { blurT = setTimeout(() => { document.body.classList.remove('typing', 'dock'); if (showHl) { showHl = false; buildBar(); } }, 150); });
+ed.addEventListener('blur', () => { blurT = setTimeout(() => { document.body.classList.remove('typing', 'dock-top'); if (showHl) { showHl = false; buildBar(); } }, 150); });
 ed.addEventListener('input', () => requestAnimationFrame(keepCaret));
 try { cmd('defaultParagraphSeparator', 'div'); } catch {}
-applyTheme(); buildBar();
+applyLook(); tellTime(); buildBar();
 try { idb = await openDB(); await loadScope(); } catch { memoryOnly = true; }
 for (const n of live('n')) if (n.trashed && Date.now() - n.trashed > 2592e6) wipe(n);
-render();
+render(); showTab();
 if (self.requestIdleCallback) requestIdleCallback(initFirebase, { timeout: 1500 }); else setTimeout(initFirebase, 300);
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
