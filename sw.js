@@ -1,6 +1,6 @@
 /* Write by vLin. (c) 2026 vLin. Raise this whenever a file in ASSETS changes.
    Other vLin apps share this origin, so only caches named write-* are touched. */
-const CACHE = 'write-v2';
+const CACHE = 'write-v3';
 const SDK_CACHE = 'write-sdk-10.12.2';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/'; // Same version as in index.html.
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
