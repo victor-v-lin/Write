@@ -333,7 +333,7 @@ const VLIN_APPS = [
   { name: 'Say', about: 'A quiet place to message friends', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M127 58C113 38 57 36 56 66 55 83 72 87 90 90" stroke="#8a3a80"/><path d="M90 90C108 93 125 97 124 114 123 144 67 142 53 122" stroke="#f08fe0"/></g>' },
   { name: 'Brief', about: 'The news and your markets in a few quiet minutes', icon: '<rect width="512" height="512" fill="#5C3F74"/><rect x="126" y="112" width="260" height="288" rx="38" fill="#F6E2B3"/><path fill="none" stroke="#5C3F74" stroke-width="28" stroke-linecap="round" d="M178 180h156M178 228h92"/><path fill="none" stroke="#5C3F74" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" d="M178 336l50-46 38 30 68-66"/>' }
 ].map(a => ({ ...a, url: `https://victor-v-lin.github.io/${a.name}/` }));
-const VLIN_SUPPORT = 'https://github.com/sponsors/victor-v-lin'; // Shown as one quiet line under About.
+const VLIN_SUPPORT = { venmo: 'https://venmo.com/u/Victorr-lin', github: 'https://github.com/sponsors/victor-v-lin' }; // Shown as one quiet line under About, Venmo first.
 const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
 const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
 /* ===== end of vLin shared ===== */
@@ -724,7 +724,7 @@ function paintMe() {
       <p class="sub">A quiet, fast place for your notes: folders, checklists, highlights and pins. It works offline and syncs when you sign in.</p>
       <p class="sub">Backups are Markdown files that open in any notes app. Version ${VERSION}.</p>
       <button class="btn wide" data-act="share">Share Write</button>
-          <p class="sub">Write is free. If it helps you, you can <a href="${VLIN_SUPPORT}" target="_blank" rel="noopener">support vLin on GitHub</a>.</p></div></details>
+          <p class="sub">Write is free. If it helps you, you can support vLin on <a href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener">Venmo</a> or <a href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener">GitHub</a>.</p></div></details>
     <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26">Write by vLin, © 2026</p>`;
   if (open) $('me').querySelector('details').open = true; $('me').scrollTop = y;
 }
