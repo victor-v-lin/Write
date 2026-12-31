@@ -1,6 +1,6 @@
 # Write
 
-A quiet, fast place for your notes. By vLin.
+A quiet, fast place for your notes. By vLin Labs.
 
 Live: https://victor-v-lin.github.io/Write/
 
@@ -15,4 +15,4 @@ Plain HTML, CSS and JavaScript with no build step. Notes save on the device firs
 
 After changing files, raise the cache name in `sw.js` (`write-v2` to `write-v3`).
 
-© 2026 vLin. All rights reserved.
+© 2026 vLin Labs. All rights reserved.
