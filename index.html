@@ -347,7 +347,7 @@ dialog { bottom: var(--kb, 0px); max-height: calc(var(--vh, 100dvh) * .9); outli
 <dialog id="dlg" tabindex="-1" aria-modal="true"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="lock.js?v=2" data-app="write" data-quiet></script>
+<script src="lock.js?v=3" data-app="write" data-quiet></script>
 <script type="module">
 /* ---------------------------------------------------------------
    FIREBASE: web config for the shared vLin Labs project. These values are
@@ -1162,9 +1162,11 @@ function enterCode() {
   const submit = async e => {
     e.preventDefault(); const me = user.uid, k = await Lock.open(me, 'write', vault, input.value);
     if (user?.uid !== me) return; if (!k) { error.textContent = 'That code doesn’t match. Check it and try again.'; return; }
-    await Lock.keep(k); dlg.close(); unlocked(k); toast('Your notes are open on this device');
+    await Lock.keep(k); try { await fb.f.updateDoc(vaultRef(), { auto: k.code }); } catch {} /* as the sheet says, this is the last time */
+    if (user?.uid !== me) return; dlg.close(); unlocked(k); VLock.check(); toast('Your notes are open on this device');
   };
-  sheet('Enter your recovery code', note_('To find it, open Write on a device where your notes still show, then go to Me and tap Recovery code.'),
+  sheet('Enter your code one last time', note_('You saved a recovery code on January 2. Enter it once more and no vLin Labs app will ask again. From then on, signing in is enough, because your key is kept in your account with us.'),
+    note_('To find it, look for a file named “vLin Labs recovery code”, or open an app where your content still shows, go to Me and tap Recovery code.'),
     h('form', { className: 'card stack', onsubmit: submit }, h('label', { className: 'field' }, 'Recovery code', input), error, h('button', { className: 'btn primary wide', textContent: 'Open my notes' })),
     h('div', { className: 'swaps' }, h('button', { className: 'link', textContent: 'I lost my code', onclick: lostCode })));
 }

@@ -69,7 +69,7 @@
 
   /* ---------- state: off, checking, locked (this device needs a code the person keeps), open, offline, error ---------- */
   let user = null, state = 'off', rec = null, vault = null, turn = 0, checking = null;
-  const set = s => { const was = state; state = s; if (was !== s) { api.onchange?.(s); if (s === 'locked') ask(); } };
+  const set = s => { const was = state; state = s; if (was !== s) { api.onchange?.(s); if (s === 'locked') ask(); if (s === 'open') offer(); } };
 
   async function complete(r) { // Everything that follows from the main key. Write keeps only part of it.
     if (r.mac && r.priv && r.pub) return r;
@@ -246,10 +246,11 @@
   const showCode = () => sheet(L('Recovery code', '復原碼'), p(L('You need this to open your private content on another device. It works in all vLin Labs apps. Don’t share it.', '在其他裝置上打開私人內容時需要這組碼，所有 vLin Labs 應用都通用。請不要分享。')), ...codeKids(rec.code), p(L('If you lose this code and all your devices, nobody can recover your content.', '如果遺失這組碼，也沒有任何已登入的裝置，就沒有人能找回你的內容。')));
 
   // For people who keep their own code: go back to opening with sign-in alone.
+  const endCode = async code => { await putDoc(vaultPath() + 'key', { auto: code }, 'currentDocument.exists=true'); await check(); };
   function stopCode() {
     const e = err(), go = btn(L('Stop using a code', '不再使用復原碼'), async () => {
       go.disabled = true; e.textContent = '';
-      try { await putDoc(vaultPath() + 'key', { auto: rec.code }, 'currentDocument.exists=true'); await check(); dlg.close(); } catch (_) { e.textContent = failed(); go.disabled = false; }
+      try { await endCode(rec.code); dlg.close(); } catch (_) { e.textContent = failed(); go.disabled = false; }
     }, 'primary go');
     sheet(L('Stop using a recovery code?', '不再使用復原碼？'), p(L('Your content will open when you sign in, in every vLin Labs app. No code needed.', '之後只要登入，所有 vLin Labs 應用都能直接打開你的內容，不需要復原碼。')), p(L('To do that, your key is kept in your account with us instead of only with you.', '為此，你的鑰匙會改為保存在我們這裡的帳號中，而不是只在你手上。')), e, go, btn(L('Keep using my code', '繼續使用復原碼'), () => dlg.close()));
   }
@@ -263,11 +264,15 @@
         if (!vault) throw Error('vault');
         const ok = await undo(await fromCode(input.value, user.uid), vault.key, label(user.uid, vault.kid)).catch(() => null);
         if (!ok) e.textContent = L('That code doesn’t match. Check it and try again.', '復原碼不正確，請檢查後再試一次。');
-        else { await unlock({ uid: user.uid, app: APP, kid: vault.kid, code: tidy(input.value) }); dlg.close(); }
+        else {
+          const code = tidy(input.value); await unlock({ uid: user.uid, app: APP, kid: vault.kid, code });
+          await endCode(code).catch(() => {}); dlg.close(); // As the sheet says, this is the last time. If it can't be saved now, the offer below comes up later.
+        }
       } catch (_) { e.textContent = failed(); }
       go.disabled = false;
     } }, h('label', { className: 'field' }, L('Recovery code', '復原碼'), input), e, go);
-    sheet(L('Enter your recovery code', '輸入你的復原碼'), p(L('It’s the code you saved in any vLin Labs app. To see it again, open an app on a device where your content still shows, go to Me and tap Recovery code.', '就是你在任何 vLin Labs 應用裡存下的那組碼。想再看一次，請用還能看到內容的裝置打開應用，到「我的」點「復原碼」。')), form,
+    sheet(L('Enter your code one last time', '最後一次輸入復原碼'), p(L('You saved a recovery code on January 2. Enter it once more and no vLin Labs app will ask again. From then on, signing in is enough, because your key is kept in your account with us.', '你在 1 月 2 日存了一組復原碼。再輸入一次，之後 vLin Labs 應用都不會再問。從此只要登入就能打開，因為你的鑰匙會保存在我們這裡的帳號中。')),
+      p(L('To find it, look for a file named “vLin Labs recovery code”, or open an app where your content still shows, go to Me and tap Recovery code.', '找不到的話，請搜尋名為「vLin Labs recovery code」的檔案，或打開還能看到內容的應用，到「我的」點「復原碼」。')), form,
       h('button', { type: 'button', className: 'link', style: 'display:block;margin:6px auto 0', textContent: L('I lost my code', '我遺失了復原碼'), onclick: lost }));
   }
   const lost = () => sheet(L('Lost your code?', '遺失復原碼？'), p(L('If any vLin Labs app still opens your content on one of your devices, your code is there under Me.', '如果你有任何裝置還能打開內容，在那裡的「我的」就能看到復原碼。')),
@@ -289,6 +294,17 @@
     const now = state, key = user?.uid + now; if (QUIET || askedFor.has(key)) return; askedFor.add(key);
     const go = () => { if (state !== now || !user) return; if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return setTimeout(go, 1500); api.ask(); };
     setTimeout(go, 700);
+  }
+  // Someone who still has a code is offered a way out once on each device, so they don't have to look for it.
+  function offer() {
+    if (!api.strict) return;
+    const { kid } = rec, seen = () => { try { return localStorage.getItem('vlin_code_offer') === kid; } catch { return true; } };
+    const go = () => {
+      if (!api.strict || rec.kid !== kid || seen()) return;
+      if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return setTimeout(go, 1500);
+      try { localStorage.setItem('vlin_code_offer', kid); } catch {} stopCode();
+    };
+    setTimeout(go, 1500);
   }
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-vlock]'); if (!b) return; e.preventDefault(); ({ ask: api.ask, code: () => rec && showCode(), stop: () => rec && stopCode(), remove, retry: check })[b.dataset.vlock]?.(); });
 
