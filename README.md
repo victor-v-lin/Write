@@ -8,11 +8,10 @@ Plain HTML, CSS and JavaScript with no build step. Notes save on the device firs
 
 ## Privacy
 
-Notes are end-to-end encrypted. Each account has one random AES-256 key, made on the person's device. It is stored in `apps/write/users/{uid}/vault/key`, locked with their recovery code, which never leaves their devices. Each document in `items` holds only `v`, `kid` (which key), `e` (the locked note), `u` and `s` (when it changed), or `gone` for a deleted note.
+Personal content is encrypted on the person's device before it is stored (`lock.js`, the same file in every vLin Labs app). Signing in opens it, because the key is kept in the account, so never say that vLin Labs can't read it. A few people kept their own recovery code from January 2, 2027; for them that is true until they turn it off.
 
-- Nobody can reset a recovery code. Do not add anything that sends the code, the key or a note's text anywhere.
-- Notes from before the lock are locked the next time their owner opens Write and saves a code.
-- Keep `privacy.html` true whenever the app changes, and update its date.
+- Never log a key, a code or anything a person wrote.
+- Keep `privacy.html` true: change it, and its date, whenever the app changes what it stores or shares.
 
 ## Connect Firebase
 

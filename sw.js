@@ -1,9 +1,9 @@
 /* Write by vLin Labs. (c) 2026 vLin Labs. Raise this whenever a file in ASSETS changes.
    Other vLin Labs apps share this origin, so only caches named write-* are touched. */
-const CACHE = 'write-v9';
+const CACHE = 'write-v10';
 const SDK_CACHE = 'write-sdk-10.12.2';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/'; // Same version as in index.html.
-const ASSETS = ['./', 'lock.js?v=1', 'privacy.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+const ASSETS = ['./', 'lock.js?v=2', 'privacy.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

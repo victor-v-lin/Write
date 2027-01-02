@@ -1,10 +1,12 @@
 // vLin Labs lock. The same file is in every app: change it in all of them, and keep privacy.html true.
-// Private content is locked on the device (AES-256-GCM) before it is stored, so nobody who runs the database,
-// vLin Labs included, can read it. One account has:
-//   apps/write/users/{uid}/vault/key    its main key, locked with the person's recovery code
-//   apps/write/users/{uid}/vault/pair   its sharing key pair, the secret half locked with the main key
-//   users_public/{uid}.pub              the public half, which friends lock things for
-// The recovery code and the keys never leave the person's devices. Never log them or send them anywhere.
+// Personal content is encrypted on the device (AES-256-GCM) before it is stored. One account has:
+//   apps/write/users/{uid}/vault/key    its main key, wrapped with a code; "auto" holds that code
+//   apps/write/users/{uid}/vault/pair   its sharing key pair, the secret half wrapped with the main key
+//   users_public/{uid}.pub              the public half, which friends encrypt for
+// With "auto" (everyone, unless they chose otherwise) signing in is all it takes: the key is kept in the account, which
+// the rules open only to its owner. That also means whoever runs the database could work it out, so never tell people
+// that vLin Labs can't read their content. Without "auto", the person keeps a recovery code themselves and only it opens
+// their content. That was asked of everyone for a short time on January 2, 2027; those people keep it until they turn it off.
 (() => {
   'use strict';
   const APP = document.currentScript.dataset.app, QUIET = document.currentScript.hasAttribute('data-quiet');
@@ -65,9 +67,9 @@
   const isTaken = e => e.code === 409 || e.code === 412 || e.code === 400;
   const vaultPath = () => `apps/write/users/${user.uid}/vault/`;
 
-  /* ---------- state: off, checking, new (no code yet), locked (this device needs the code), open, offline, error ---------- */
-  let user = null, state = 'off', rec = null, vault = null, draft = null, turn = 0, checking = null;
-  const set = s => { const was = state; state = s; if (was !== s) { api.onchange?.(s); if (s === 'new' || s === 'locked') ask(); } };
+  /* ---------- state: off, checking, locked (this device needs a code the person keeps), open, offline, error ---------- */
+  let user = null, state = 'off', rec = null, vault = null, turn = 0, checking = null;
+  const set = s => { const was = state; state = s; if (was !== s) { api.onchange?.(s); if (s === 'locked') ask(); } };
 
   async function complete(r) { // Everything that follows from the main key. Write keeps only part of it.
     if (r.mac && r.priv && r.pub) return r;
@@ -86,7 +88,18 @@
     const priv = await S.importKey('pkcs8', await undo(key, un64(d.fields.priv.bytesValue), where(vault.kid)), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
     return { ...r, uid, key, mac, priv, pub: d.fields.pub.stringValue };
   }
-  async function unlock(r) { const mine = turn, full = { ...await complete(r), app: APP }; if (mine !== turn) return; rec = full; pairs.clear(); await keep(rec); if (mine !== turn) return; set('open'); publish().catch(() => {}); }
+  async function unlock(r) { const mine = turn, full = { ...await complete(r), app: APP, auto: Boolean(vault.auto) }; if (mine !== turn) return; rec = full; pairs.clear(); await keep(rec); if (mine !== turn) return; set('open'); publish().catch(() => {}); }
+
+  // A key for an account that has none, or a fresh one when a lost code is given up. Nobody has to do anything.
+  async function begin(replacing) {
+    const mine = turn, { uid } = user, raw = random(32), code = Array.from(random(24), b => ABC[b & 31]).join(''), kid = Array.from(random(8), b => b.toString(16).padStart(2, '0')).join('');
+    const key = await shut(await fromCode(code, uid), raw, label(uid, kid));
+    try { await putDoc(vaultPath() + 'key', { v: 1, kid, key, auto: code, at: new Date() }, replacing ? 'currentDocument.updateTime=' + encodeURIComponent(replacing) : 'currentDocument.exists=false'); }
+    catch (e) { if (!isTaken(e)) throw e; if (mine === turn) { checking = null; setTimeout(check, 300); } return; } // Another device or app got there first.
+    if (mine !== turn) return;
+    vault = { kid, key, auto: code };
+    await unlock({ uid, app: APP, kid, code });
+  }
 
   // Looks at the account's key. Without a connection, a device that already has the key carries on with it.
   function check() {
@@ -96,12 +109,12 @@
       if (state === 'off') set('checking');
       try {
         const d = await getDoc(vaultPath() + 'key'); if (mine !== turn) return;
-        if (!d) { vault = null; rec = null; set('new'); return; }
-        vault = { kid: d.fields.kid.stringValue, key: un64(d.fields.key.bytesValue), time: d.updateTime };
-        if (rec?.kid === vault.kid) { set('open'); return; }
+        if (!d) { rec = null; await begin(); return; }
+        vault = { kid: d.fields.kid.stringValue, key: un64(d.fields.key.bytesValue), auto: d.fields.auto?.stringValue || '', time: d.updateTime };
+        if (rec?.kid === vault.kid) { if (rec.auto !== Boolean(vault.auto)) { rec = { ...rec, auto: Boolean(vault.auto) }; await keep(rec); api.onchange?.('open'); } set('open'); return; }
         const all = await found(uid), r = all.find(k => k.kid === vault.kid && k.app === APP && k.pub) || all.find(k => k.kid === vault.kid && k.pub) || all.find(k => k.kid === vault.kid);
         if (mine !== turn) return;
-        if (r) await unlock(r); else { rec = null; set('locked'); }
+        if (r) await unlock(r); else if (vault.auto) await unlock({ uid, app: APP, kid: vault.kid, code: vault.auto }); else { rec = null; set('locked'); }
       } catch (e) {
         if (mine !== turn || state === 'open') return;
         const r = (await found(uid)).find(k => k.app === APP && k.pub); if (mine !== turn) return;
@@ -232,24 +245,13 @@
   const codeKids = code => { const c = btn(L('Copy code', '複製復原碼'), async () => { try { await navigator.clipboard.writeText(pretty(code)); c.textContent = L('Copied', '已複製'); } catch { c.textContent = L('Copying is blocked here', '這裡無法複製'); } }); return [h('p', { className: 'code', textContent: pretty(code) }), c, btn(L('Save as a file', '存成檔案'), () => save(code))]; };
   const showCode = () => sheet(L('Recovery code', '復原碼'), p(L('You need this to open your private content on another device. It works in all vLin Labs apps. Don’t share it.', '在其他裝置上打開私人內容時需要這組碼，所有 vLin Labs 應用都通用。請不要分享。')), ...codeKids(rec.code), p(L('If you lose this code and all your devices, nobody can recover your content.', '如果遺失這組碼，也沒有任何已登入的裝置，就沒有人能找回你的內容。')));
 
-  async function setUp(replacing) {
-    const mine = turn, { uid } = user, e = err();
-    if (!draft) {
-      const raw = random(32), code = Array.from(random(24), b => ABC[b & 31]).join(''), kid = Array.from(random(8), b => b.toString(16).padStart(2, '0')).join('');
-      draft = { kid, code, key: await shut(await fromCode(code, uid), raw, label(uid, kid)) };
-    }
-    if (mine !== turn) return;
-    const go = btn(L('I’ve saved my code', '我已經存好了'), async () => {
+  // For people who keep their own code: go back to opening with sign-in alone.
+  function stopCode() {
+    const e = err(), go = btn(L('Stop using a code', '不再使用復原碼'), async () => {
       go.disabled = true; e.textContent = '';
-      try {
-        try { await putDoc(vaultPath() + 'key', { v: 1, kid: draft.kid, key: draft.key, at: new Date() }, replacing ? 'currentDocument.updateTime=' + encodeURIComponent(replacing) : 'currentDocument.exists=false'); }
-        catch (x) { if (!isTaken(x)) throw x; draft = null; dlg.close(); await check(); return; } // Another device got there first.
-        vault = { kid: draft.kid, key: draft.key }; const code = draft.code; draft = null;
-        await unlock({ uid, app: APP, kid: vault.kid, code }); dlg.close();
-      } catch (_) { if (vault?.kid && !draft) { dlg.close(); set('error'); check(); return; } e.textContent = failed(); go.disabled = false; }
+      try { await putDoc(vaultPath() + 'key', { auto: rec.code }, 'currentDocument.exists=true'); await check(); dlg.close(); } catch (_) { e.textContent = failed(); go.disabled = false; }
     }, 'primary go');
-    sheet(L('Save your recovery code', '儲存你的復原碼'), p(L('Your private content will be locked so vLin Labs can’t read it.', '你的私人內容會上鎖，連 vLin Labs 也看不到。')), ...codeKids(draft.code),
-      p(L('You’ll need this code on a new device, in another browser, or if you sign out. We can’t reset it. If you lose it and all your devices, your content is gone.', '換新裝置、換瀏覽器或登出後，都需要這組碼。我們無法重設。如果遺失這組碼，也沒有任何已登入的裝置，內容就找不回來了。')), e, go);
+    sheet(L('Stop using a recovery code?', '不再使用復原碼？'), p(L('Your content will open when you sign in, in every vLin Labs app. No code needed.', '之後只要登入，所有 vLin Labs 應用都能直接打開你的內容，不需要復原碼。')), p(L('To do that, your key is kept in your account with us instead of only with you.', '為此，你的鑰匙會改為保存在我們這裡的帳號中，而不是只在你手上。')), e, go, btn(L('Keep using my code', '繼續使用復原碼'), () => dlg.close()));
   }
   function enterCode() {
     const e = err(), input = h('input', { type: 'text', autocomplete: 'off', spellcheck: false, required: true, placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX' });
@@ -269,8 +271,8 @@
       h('button', { type: 'button', className: 'link', style: 'display:block;margin:6px auto 0', textContent: L('I lost my code', '我遺失了復原碼'), onclick: lost }));
   }
   const lost = () => sheet(L('Lost your code?', '遺失復原碼？'), p(L('If any vLin Labs app still opens your content on one of your devices, your code is there under Me.', '如果你有任何裝置還能打開內容，在那裡的「我的」就能看到復原碼。')),
-    p(L('If not, nobody can open what was locked, including us. You can start over with a new code. Notes, messages, prayers and progress locked with the old code can’t be opened again in any vLin Labs app, unless a device still has its own copy.', '如果沒有，就沒有人能打開已上鎖的內容，包括我們。你可以用新的復原碼重新開始。用舊碼上鎖的筆記、訊息、禱告和進度，在所有 vLin Labs 應用裡都無法再打開，除非裝置上還有副本。')),
-    btn(L('Start over with a new code', '用新的復原碼重新開始'), () => { draft = null; setUp(vault.time); }, 'stop'), btn(L('Go back', '返回'), enterCode));
+    p(L('If not, nobody can open what was locked, including us. You can start over. Notes, messages, prayers and progress locked with the old code can’t be opened again in any vLin Labs app, unless a device still has its own copy.', '如果沒有，就沒有人能打開已上鎖的內容，包括我們。你可以重新開始。用舊碼上鎖的筆記、訊息、禱告和進度，在所有 vLin Labs 應用裡都無法再打開，除非裝置上還有副本。')),
+    btn(L('Start over', '重新開始'), async e => { const b = e.currentTarget; b.disabled = true; try { await begin(vault.time); dlg.close(); } catch (_) { b.disabled = false; b.textContent = failed(); } }, 'stop'), btn(L('Go back', '返回'), enterCode));
   function remove() {
     const e = err(), status = p('');
     const go = btn(L('Delete everything', '全部刪除'), async () => {
@@ -288,7 +290,7 @@
     const go = () => { if (state !== now || !user) return; if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return setTimeout(go, 1500); api.ask(); };
     setTimeout(go, 700);
   }
-  document.addEventListener('click', e => { const b = e.target.closest?.('[data-vlock]'); if (!b) return; e.preventDefault(); ({ ask: api.ask, code: () => rec && showCode(), remove, retry: check })[b.dataset.vlock]?.(); });
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-vlock]'); if (!b) return; e.preventDefault(); ({ ask: api.ask, code: () => rec && showCode(), stop: () => rec && stopCode(), remove, retry: check })[b.dataset.vlock]?.(); });
 
   const api = window.VLock = {
     onchange: null, onleave: null,
@@ -297,14 +299,16 @@
     user(next) {
       const last = user?.uid || (() => { try { return localStorage.getItem('vlin_lock_uid'); } catch { return null; } })();
       if (next && user?.uid === next.uid) { const grew = next.verified && !user.verified; user = next; if (grew && rec) publish().catch(() => {}); return check(); }
-      turn++; checking = null; user = next; rec = vault = draft = null; pairs.clear(); asked.clear(); state = 'off';
+      turn++; checking = null; user = next; rec = vault = null; pairs.clear(); asked.clear(); state = 'off';
       if (dlg?.open && !dlg.dataset.busy) dlg.close();
       try { next ? localStorage.setItem('vlin_lock_uid', next.uid) : localStorage.removeItem('vlin_lock_uid'); } catch {}
       if (!next) { if (last) { try { localStorage.removeItem(PUBS); } catch {} return found(last).then(l => Promise.all(l.filter(r => (r.app === 'write') === (APP === 'write')).map(r => store('readwrite', s => s.delete([r.uid, r.app])).catch(() => {})))); } return Promise.resolve(); }
       user.email = (user.email || '').toLowerCase(); return check();
     },
     check, pubOf, sealFor, openFor,
-    ask() { if (state === 'new') setUp(); else if (state === 'locked') enterCode(); else if (state === 'offline' || state === 'error') check(); },
+    // True for someone who keeps their own code. Their shared content stays locked too.
+    get strict() { return Boolean(rec && !rec.auto); },
+    ask() { if (state === 'locked') enterCode(); else if (state === 'offline' || state === 'error') check(); },
     // For one person's own content.
     seal: async (where, value, to = 256) => shut(rec.key, padded(value, to), `${rec.uid}/${where}`),
     unseal: async (where, bytes) => parse(await undo(rec.key, bytes, `${rec.uid}/${where}`)),
@@ -326,20 +330,20 @@
     fits: async (pub, text) => same(un64(text).subarray(0, 4), await tagOf(pub)),
     // Asks before signing out, because the code is needed to come back. Resolves to whether to go on.
     leave(extra = '') {
-      if (!rec && !extra) return Promise.resolve(true);
+      if ((!rec || rec.auto) && !extra) return Promise.resolve(true);
       return new Promise(ok => {
-        let yes = false; const code = rec?.code;
+        let yes = false; const code = rec && !rec.auto ? rec.code : '';
         sheet(L('Sign out?', '要登出嗎？'), extra && p(extra), code && p(L('You’ll need your recovery code to open your private content here again.', '再次登入後，需要復原碼才能打開你的私人內容。')), code && h('p', { className: 'code', textContent: pretty(code) }), code && btn(L('Save as a file', '存成檔案'), () => save(code)), btn(L('Sign out', '登出'), () => { yes = true; dlg.close(); }, 'stop'));
         dlg.addEventListener('close', () => ok(yes), { once: true });
       });
     },
-    status: () => ({ new: L('Not syncing yet. Save your recovery code to finish.', '尚未同步。請先儲存復原碼。'), locked: L('Enter your recovery code to sync on this device.', '請輸入復原碼，才能在這部裝置上同步。'), offline: L('Waiting for a connection. Your changes are safe on this device.', '正在等待網路連線。你的變更已存在這部裝置上。'), error: L('Sync is paused. Your changes are safe on this device.', '同步已暫停。你的變更已存在這部裝置上。') })[state] || '',
-    done: () => L('Synced. Only you can read it.', '已同步，只有你能看到。'),
+    status: () => ({ locked: L('Enter your recovery code to sync on this device.', '請輸入復原碼，才能在這部裝置上同步。'), offline: L('Waiting for a connection. Your changes are safe on this device.', '正在等待網路連線。你的變更已存在這部裝置上。'), error: L('Sync is paused. Your changes are safe on this device.', '同步已暫停。你的變更已存在這部裝置上。') })[state] || '',
+    done: () => L('Synced to your account', '已同步到你的帳號'),
     // Buttons for the Account card, as HTML.
-    html: () => (state === 'new' || state === 'locked' ? `<button type="button" class="btn primary main wide" data-vlock="ask">${state === 'new' ? L('Save your recovery code', '儲存復原碼') : L('Enter recovery code', '輸入復原碼')}</button>` : state === 'open' ? `<button type="button" class="btn wide" data-vlock="code">${L('Recovery code', '復原碼')}</button>` : ''),
+    html: () => state === 'locked' ? `<button type="button" class="btn primary main wide" data-vlock="ask">${L('Enter recovery code', '輸入復原碼')}</button>` : state === 'open' && !rec.auto ? `<button type="button" class="btn wide" data-vlock="code">${L('Recovery code', '復原碼')}</button><button type="button" class="btn wide" data-vlock="stop">${L('Stop using a recovery code', '不再使用復原碼')}</button>` : '',
     removeHtml: () => `<button type="button" class="btn danger wide" data-vlock="remove">${L('Delete my account', '刪除我的帳號')}</button>`,
     privacyHtml: () => `<a class="btn wide" href="privacy.html">${L('Privacy policy', '隱私權政策')}</a>`,
-    // Shown in place of an app's content until the lock is set up.
-    gate: what => `<section class="card stack vgate"><b>${state === 'new' ? L('Make it private first', '先設為私密') : state === 'locked' ? L('Your content is locked', '你的內容已上鎖') : state === 'checking' || state === 'off' ? L('Opening…', '正在開啟……') : L('Can’t reach your account', '無法連上你的帳號')}</b><p class="sub">${state === 'new' ? what : state === 'locked' ? L('Enter your recovery code to open it on this device.', '請輸入復原碼，在這部裝置上打開。') : state === 'checking' || state === 'off' ? '' : L('Check your connection, then try again.', '請檢查網路連線後再試一次。')}</p>${state === 'new' || state === 'locked' ? api.html() : state === 'checking' || state === 'off' ? '' : `<button type="button" class="btn primary wide" data-vlock="retry">${L('Try again', '再試一次')}</button>`}</section>`
+    // Shown in place of an app's content while it can't be opened.
+    gate: () => `<section class="card stack vgate"><b>${state === 'locked' ? L('Your content is locked', '你的內容已上鎖') : state === 'checking' || state === 'off' ? L('Opening…', '正在開啟……') : L('Can’t reach your account', '無法連上你的帳號')}</b><p class="sub">${state === 'locked' ? L('Enter your recovery code to open it on this device.', '請輸入復原碼，在這部裝置上打開。') : state === 'checking' || state === 'off' ? '' : L('Check your connection, then try again.', '請檢查網路連線後再試一次。')}</p>${state === 'locked' ? api.html() : state === 'checking' || state === 'off' ? '' : `<button type="button" class="btn primary wide" data-vlock="retry">${L('Try again', '再試一次')}</button>`}</section>`
   };
 })();
