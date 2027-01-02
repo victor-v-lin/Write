@@ -13,6 +13,6 @@ Plain HTML, CSS and JavaScript with no build step. Notes save on the device firs
 3. Authentication > Settings > Authorized domains: add `victor-v-lin.github.io`.
 4. Firestore Database: create it if needed, then add the `match /apps/write/...` block from `firestore.rules` to the existing rules. Publishing replaces the whole rule set, so keep the rules other apps rely on.
 
-After changing files, raise the cache name in `sw.js` (`write-v2` to `write-v3`).
+After changing files, raise the cache name in `sw.js` (for example, `write-v7` to `write-v8`) and `VERSION` in `index.html`.
 
 © 2026 vLin Labs. All rights reserved.
