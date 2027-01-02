@@ -2,6 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Add this block to the project's existing rules. Do not replace them.
+    // The notes here are locked on each person's device (see "lock" in index.html), so they are unreadable even to us.
     match /apps/write/users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }

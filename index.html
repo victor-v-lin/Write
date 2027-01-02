@@ -118,6 +118,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .hint { font-size: .85rem; color: var(--muted); margin: 10px 4px 0; }
 .notice { background: var(--gold-soft); color: var(--text); border-radius: 20px; padding: 14px 16px; font-size: .92rem; margin-bottom: 14px; }
 .empty { text-align: center; color: var(--muted); padding: 34px 20px; }
+.gate { margin-bottom: 18px; }
+.code { font: 600 1.15rem/1.7 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; text-align: center; background: var(--soft); border-radius: 16px; padding: 14px calc(50% - 8.6ch); margin: 0 0 14px; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.sheetbody > .btn + p.sub { margin-top: 16px; } .ready svg { flex: none; }
 .empty svg { width: 36px; height: 36px; margin-bottom: 8px; }
 details.card { padding: 0; }
 summary { list-style: none; cursor: pointer; min-height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
@@ -359,13 +362,65 @@ const firebaseConfig = {
 };
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const APP_URL = 'https://victor-v-lin.github.io/Write/';
-const VERSION = '1.2';
+const VERSION = '1.3';
 /* ===== vLin Labs shared: the same block in every app. ===== */
 const VLIN_LABS = { url: 'https://victor-v-lin.github.io/vLin-Labs/', email: 'vlin.labs@gmail.com', icon: '<rect width="512" height="512" fill="#1F55DB"/><path fill="#fff" transform="translate(76 142) scale(3.6)" d="M50.26 69.12C50.46 68.80 51.27 67.48 52.08 66.17C54.47 62.28 60.25 52.83 61.33 51.04C61.88 50.13 62.49 49.13 62.68 48.83C62.86 48.52 63.22 47.94 63.48 47.52C63.73 47.11 64.58 45.72 65.37 44.43C66.16 43.14 67.66 40.67 68.71 38.95C69.76 37.23 70.73 35.65 70.86 35.43C71.18 34.92 76.15 26.77 77.92 23.86C79.76 20.83 80.18 20.13 80.18 20.10C80.18 20.01 76.27 20.13 75.75 20.24C72.17 20.94 70.58 22.35 65.55 29.27C63.25 32.44 62.13 33.59 60.48 34.53C55.89 37.13 44.76 37.29 39.64 34.84C37.50 33.81 36.54 32.81 33.74 28.65C28.69 21.18 27.14 20.05 21.92 20.09L19.83 20.11L20.87 21.84C21.45 22.79 23.42 26.04 25.25 29.07C29.53 36.16 29.72 36.48 33.21 42.28C34.83 44.96 37.50 49.39 39.15 52.12C40.79 54.84 42.73 58.06 43.45 59.26C44.17 60.46 45.39 62.48 46.17 63.75C46.94 65.03 48.03 66.83 48.59 67.76C49.86 69.86 49.80 69.76 49.86 69.72C49.89 69.71 50.07 69.43 50.26 69.12zM52.44 28.23C55.22 27.96 57.80 27.24 59.41 26.25C61.02 25.28 61.92 24.18 64.73 19.75C67.86 14.84 69.25 13.22 71.09 12.35C72.28 11.79 71.24 11.84 82.68 11.80L92.85 11.77L93.87 10.07C94.44 9.14 95.62 7.19 96.51 5.74C97.40 4.28 98.51 2.47 98.98 1.69C99.44 0.92 99.87 0.23 99.92 0.15L100.02 -0.00L86.20 0.02L72.39 0.03L71.94 0.18C69.77 0.91 68.03 2.72 65.27 7.10C61.76 12.69 60.82 13.79 58.70 14.83C54.10 17.09 45.50 17.11 41.00 14.86C38.91 13.82 38.03 12.81 35.37 8.38C34.03 6.17 33.55 5.39 32.98 4.60C31.15 2.02 29.81 0.83 28.06 0.22L27.54 0.03L13.77 0.02C6.20 0.01 0.00 0.01 -0.00 0.03C-0.00 0.06 0.88 1.50 3.98 6.58C4.88 8.07 5.97 9.85 6.38 10.54L7.14 11.79L17.31 11.81L27.48 11.83L27.97 11.98C30.26 12.69 31.89 14.44 35.03 19.62C37.75 24.11 38.51 25.10 39.95 26.06C41.65 27.19 44.32 27.98 47.26 28.22C47.75 28.26 48.27 28.31 48.44 28.32C48.94 28.36 51.69 28.30 52.44 28.23z"/>' };
 const VLIN_SUPPORT = { venmo: 'https://venmo.com/u/vLin-Labs', github: 'https://github.com/sponsors/victor-v-lin' }; // The Support card at the end of the Me tab.
 const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
 const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
 /* ===== end of vLin Labs shared ===== */
+
+/* ===== vLin Labs lock: the same block in every app that locks content. =====
+   Everything is locked on the device (AES-256-GCM) with a key made at random on the device. That key reaches the
+   account only after being locked with the person's recovery code, which is never sent anywhere. So nobody who
+   runs the database, vLin Labs included, can open the content or reset the code. Never log or upload the code or key.
+   One key per account, kept at apps/write/users/{uid}/vault/key and shared by every vLin Labs app. */
+const Lock = (() => {
+  const S = crypto.subtle, utf = new TextEncoder(), ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; /* no I, L, O or U to misread */
+  const random = n => crypto.getRandomValues(new Uint8Array(n)), memory = new Map();
+  const tidy = s => String(s).toUpperCase().replace(/[IL]/g, '1').replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
+  const show = s => tidy(s).match(/.{1,4}/g)?.join('-') || '';
+  const aes = (raw, use) => S.importKey('raw', raw, 'AES-GCM', false, use);
+  /* The code carries 120 random bits, so it cannot be guessed and needs no slow hashing. */
+  async function fromCode(code, uid) {
+    const k = await S.importKey('raw', utf.encode(tidy(code)), 'HKDF', false, ['deriveKey']);
+    return S.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: utf.encode(uid), info: utf.encode('vlin-lock-1') }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  const shut = async (key, bytes, label) => { const iv = random(12), c = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: utf.encode(label) }, key, bytes)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o; };
+  const undo = async (key, bytes, label) => new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: utf.encode(label) }, key, bytes.slice(12)));
+  const store = (mode, fn) => new Promise((ok, no) => {
+    const r = indexedDB.open('vlin-lock', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('keys', { keyPath: ['uid', 'app'] });
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => { try { const t = r.result.transaction('keys', mode), q = fn(t.objectStore('keys')); t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onerror = t.onabort = () => { r.result.close(); no(t.error); }; } catch (e) { r.result.close(); no(e); } };
+  });
+  const keep = async rec => { memory.set(rec.uid, rec); try { await store('readwrite', s => s.put(rec)); } catch {} return rec; };
+  const label = (uid, kid) => `vlin-lock-1/${uid}/${kid}`;
+  return {
+    show, keep,
+    /* A new key, and the locked copy of it that goes in the account. */
+    async make(uid, app) {
+      const raw = random(32), code = Array.from(random(24), b => ABC[b & 31]).join(''), kid = Array.from(random(8), b => b.toString(16).padStart(2, '0')).join('');
+      return { rec: { uid, app, kid, code, key: await aes(raw, ['encrypt', 'decrypt']) }, vault: { v: 1, kid, key: await shut(await fromCode(code, uid), raw, label(uid, kid)) } };
+    },
+    /* Opens the account's key with a typed code. null when the code is wrong. */
+    async open(uid, app, vault, code) {
+      try { const raw = await undo(await fromCode(code, uid), vault.key, label(uid, vault.kid)); return { uid, app, kid: vault.kid, code: tidy(code), key: await aes(raw, ['encrypt', 'decrypt']) }; } catch { return null; }
+    },
+    /* This device's key, also when another vLin Labs app here already has it. */
+    async load(uid, app, kid) {
+      let all = []; try { all = await store('readonly', s => s.getAll(IDBKeyRange.bound([uid], [uid, []]))); } catch {}
+      if (memory.has(uid)) all.push(memory.get(uid));
+      const hit = kid ? all.find(k => k.kid === kid) : all.find(k => k.app === app);
+      return hit ? hit.app === app ? hit : keep({ ...hit, app }) : null;
+    },
+    async forget(uid, app) { memory.delete(uid); try { await store('readwrite', s => s.delete([uid, app])); } catch {} },
+    /* Spaces round the size up, so it says little about the length. */
+    seal(rec, where, value) { let s = JSON.stringify(value); const n = utf.encode(s).length; s += ' '.repeat((256 - n % 256) % 256); return shut(rec.key, utf.encode(s), `${rec.uid}/${where}`); },
+    async unseal(rec, where, bytes) { return JSON.parse(new TextDecoder().decode(await undo(rec.key, bytes, `${rec.uid}/${where}`))); }
+  };
+})();
+/* ===== end of vLin Labs lock ===== */
 
 
 const $ = id => document.getElementById(id);
@@ -407,7 +462,7 @@ const put = it => tx('readwrite', s => s.put({ ...it, scope })).catch(failed);
 const drop = id => tx('readwrite', s => s.delete([scope, id])).catch(failed);
 const loadScope = async () => {
   items = new Map(); cursor = 0;
-  for (const it of await tx('readonly', s => s.getAll(range(scope))) || []) it.id === '__cursor' ? cursor = it.at : items.set(it.id, it);
+  for (const it of await tx('readonly', s => s.getAll(range(scope))) || []) if (it.id === '__cursor2') cursor = it.at; else if (it.k) items.set(it.id, it); /* an older version could not read locked notes and left empty ones */
 };
 /* keep other open tabs in step */
 const bc = 'BroadcastChannel' in self ? new BroadcastChannel('write') : null;
@@ -560,11 +615,12 @@ function render() {
   const pins = ns.filter(n => n.pinned), rest = ns.filter(n => !n.pinned), out = [];
   if (pins.length) out.push(h('h2', { textContent: 'Pinned' }), ...pins.map(row), rest.length ? h('h2', { textContent: 'Notes' }) : null);
   out.push(...rest.map(row));
-  if (!ns.length) out.push(h('div', { className: 'empty' }, icon('edit'), h('p', { textContent: q ? 'No notes match. Try a different word.' : folder ? 'This folder is empty.' : 'Write an idea, a list or something to remember.' })));
+  if (gate) out.unshift(h('section', { className: 'card stack gate' }, h('b', { textContent: gate === 'new' ? 'Make your notes private to you' : 'Your notes are locked' }), note_(gate === 'new' ? 'Save a recovery code to lock your notes, so only you can read them. New changes stay on this device until you do.' : 'Enter your recovery code to open them on this device.'), h('button', { className: 'btn primary wide', textContent: gate === 'new' ? 'Set up' : 'Enter recovery code', onclick: askGate })));
+  if (!ns.length && gate !== 'locked') out.push(h('div', { className: 'empty' }, icon('edit'), h('p', { textContent: q ? 'No notes match. Try a different word.' : folder ? 'This folder is empty.' : 'Write an idea, a list or something to remember.' })));
   $('rows').replaceChildren(...out.filter(Boolean)); if (cur) paintLinks(); paintStatus(); if (tab() === 'me') paintStats();
 }
-const SYNC_TEXT = { busy: 'Syncing…', connecting: 'Syncing…', off: 'Syncing…', offline: 'Offline. Changes are saved here and will sync later.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', error: 'Sync is paused. Your changes are safe on this device.' };
-const syncLine = () => sync === 'ok' ? `<span class="ready">${svg('check')} Synced to your account</span>` : `<span class="sub">${SYNC_TEXT[sync]}</span>`;
+const SYNC_TEXT = { busy: 'Syncing…', connecting: 'Syncing…', off: 'Syncing…', offline: 'Offline. Changes are saved here and will sync later.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', error: 'Sync is paused. Your changes are safe on this device.', new: 'Not syncing yet. Save your recovery code to finish.', locked: 'Locked on this device. Enter your recovery code to open your notes.' };
+const syncLine = () => sync === 'ok' ? `<span class="ready">${svg('check')} Synced. Only you can read your notes.</span>` : `<span class="sub">${SYNC_TEXT[sync]}</span>`;
 /* The notes page stays quiet unless something needs attention. */
 const paintStatus = () => {
   const warn = memoryOnly ? 'This device is not saving notes. Check its free storage.' : user && (sync === 'denied' || sync === 'error') ? SYNC_TEXT[sync] : '';
@@ -934,22 +990,24 @@ function exportAll() {
 }
 function privacy() {
   sheet('Privacy', note_('Without an account, your notes stay in this browser on this device. Clearing the browser\'s data removes them.'),
-    note_('If you sign in, your notes sync through Google Firebase, stored under your account. Access rules let only you open them in the app. They are encrypted in transit and on Google\'s servers, but not end to end, so vLin Labs could technically reach them while running the service.'),
-    note_('For sign-in, Write receives your email, and from Google your name and photo link. There are no ads and no analytics, and your notes are never sold.'),
-    note_('To erase a note, delete it, then clear Recently deleted. Signing out removes your synced notes from this device.'));
+    note_('When you sign in and save a recovery code, your notes, titles and folder names are locked on your device before they sync. vLin Labs can\'t read them, and neither can Google, which stores them. Only your recovery code opens them on another device, and we can\'t reset it.'),
+    note_('We can still see your email, your name and photo link if you use Google, how many notes you have, their rough size and when they changed. There are no ads and no analytics, and your information is never sold.'),
+    note_('Signing out removes your synced notes from this device.'),
+    h('a', { className: 'btn wide', href: 'privacy.html', target: '_blank', rel: 'noopener', textContent: 'Read the full privacy policy' }));
 }
+const eraseAll = () => confirm_('Delete all your notes?', `This deletes every note and folder${user ? ' from your account and all your devices' : ' on this device'}. They can't be recovered.`, 'Delete everything', () => { close(); [...items.values()].filter(i => !i.gone).forEach(wipe); render(); push(); toast('Your notes are deleted'); });
 
 /* ---------- me ---------- */
 const avatar = (name, photo) => `<span class="avatar" aria-hidden="true">${esc(String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase())}${/^https:\/\//.test(photo || '') ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">` : ''}</span>`;
 document.addEventListener('error', e => { if (e.target.closest?.('.avatar')) e.target.remove(); }, true); /* initials show instead */
 const accountHtml = () => user ? `<div class="author">${avatar(user.displayName || user.email, user.photoURL)}<span><b class="clip">${esc(user.displayName || user.email || 'Signed in')}</b>${user.displayName ? `<span class="sub clip">${esc(user.email || '')}</span>` : ''}</span></div>
-    <p id="syncLine" role="status">${syncLine()}</p><button class="btn wide" data-act="out">Sign out</button>`
+    <p id="syncLine" role="status">${syncLine()}</p>${gate ? `<button class="btn primary wide" data-act="gate">${gate === 'new' ? 'Save your recovery code' : 'Enter recovery code'}</button>` : ''}<button class="btn wide" data-act="out">Sign out</button>`
   : fbFailed ? '<p class="sub">Connect to the internet to sign in.</p><button class="btn wide" data-act="retry">Try again</button>'
   : !fbReady ? '<p class="sub">Checking your account…</p>'
   : '<p class="sub">Keeps your notes and folders on all your devices, including the ones already here. The same account works in the other vLin Labs apps.</p><button class="btn primary wide" data-act="signin">Sign in or create account</button>';
-const dataText = () => user ? 'Your notes are saved to your account and follow you to any device where you sign in. Signing out removes them from this device.' : 'Your notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.';
+const dataText = () => user ? gate === 'new' ? 'Your notes are on this device. Save your recovery code to lock them and keep them on your other devices.' : 'Your notes are locked before they leave this device, so only you can read them. Another device needs your recovery code to open them.' : 'Your notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.';
 let shownFor = null; /* right after signing in, show the account from the top */
-const paintAccount = () => { if (tab() === 'me' && $('account')) { if (user && shownFor !== user.uid) $('me').scrollTop = 0; shownFor = user?.uid; $('account').innerHTML = accountHtml(); $('dataText').textContent = dataText(); } };
+const paintAccount = () => { if (tab() === 'me' && $('account')) { if (user && shownFor !== user.uid) $('me').scrollTop = 0; shownFor = user?.uid; $('account').innerHTML = accountHtml(); $('dataText').textContent = dataText(); $('codeBtn').hidden = !key; } };
 const statsHtml = () => { const n = notes(); return [[n.length, 'Notes'], [folders().length, 'Folders'], [n.filter(x => x.pinned).length, 'Pinned']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(''); };
 const paintStats = () => { if ($('stats')) $('stats').innerHTML = statsHtml(); };
 const seg = (act, value, options, label) => `<span class="seg" role="group" aria-label="${label}">${options.map(([v, t]) => `<button data-act="${act}" data-value="${v}" aria-pressed="${v === value}">${t}</button>`).join('')}</span>`;
@@ -970,7 +1028,7 @@ function paintMe() {
     <a class="row" target="_blank" rel="noopener" href="${VLIN_LABS.url}">${appIcon(VLIN_LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">See all our apps</span></span>${svg('out')}</a>
     <h2>Your data</h2>
     <section class="card stack"><p class="sub" id="dataText">${dataText()}</p>
-      <button class="btn wide" data-act="export">Save a backup</button><button class="btn wide" data-act="trash">Recently deleted</button><button class="btn wide" data-act="privacy">Privacy</button></section>
+      <button class="btn wide" data-act="export">Save a backup</button><button class="btn wide" data-act="trash">Recently deleted</button><button class="btn wide" data-act="code" id="codeBtn"${key ? '' : ' hidden'}>Recovery code</button><button class="btn wide" data-act="privacy">Privacy</button><button class="btn wide danger" data-act="erase">Delete all my notes</button></section>
     <details class="card about"><summary>About Write ${svg('chev')}</summary><div class="more stack">
       <p class="sub">A quiet, fast place for your notes: folders, checklists, highlights and pins. It works offline and syncs when you sign in.</p>
       <p class="sub">Backups are Markdown files that open in any notes app. Version ${VERSION}.</p>
@@ -984,7 +1042,7 @@ function paintMe() {
 $('me').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const v = b.dataset.value;
   ({ theme() { ls.set('theme', v); applyLook(); paintMe(); }, size() { ls.set('size', v); applyLook(); paintMe(); grow(); }, out: signOut, signin: () => signInSheet('in'), retry() { fbFailed = false; initFirebase(); paintAccount(); },
-    export: exportAll, trash, privacy, share: () => share({ title: 'Write', text: 'Write, a quiet place for notes.', url: APP_URL }, 'Link copied') })[b.dataset.act]?.();
+    export: exportAll, trash, privacy, gate: askGate, code: () => showCode(key.code), erase: eraseAll, share: () => share({ title: 'Write', text: 'Write, a quiet place for notes.', url: APP_URL }, 'Link copied') })[b.dataset.act]?.();
 });
 const darkQuery = matchMedia('(prefers-color-scheme:dark)');
 function applyLook() {
@@ -997,10 +1055,12 @@ const tellTime = () => { $('hello').textContent = greeting(); };
 setInterval(tellTime, 30000); document.addEventListener('visibilitychange', tellTime);
 
 /* ---------- Sign-in + Firestore sync ----------
-   Path: apps/write/users/{uid}/items/{id}. Only changes since the last
+   Path: apps/write/users/{uid}/items/{id}. Each holds u and s (when it changed), and
+   e: the note itself, locked with the person's key. Only changes since the last
    visit are downloaded, and each upload checks the server copy first. */
-let stop = null, pushT = 0, pushing = false;
+let stop = null, stopVault = null, pushT = 0, pushing = false, chain = Promise.resolve();
 const WIRE = ['k', 'u', 'm', 'title', 'body', 'folder', 'pinned', 'trashed', 'created', 'name', 'gone'];
+var key = null, gate = '', vault = null, draft = null; /* gate: '' open, 'new' no recovery code yet, 'locked' this device needs it */
 var fbReady = false, fbFailed = false, fbLoading = false; /* var: the Me page may ask before this line runs */
 async function initFirebase() {
   if (!firebaseConfig.apiKey || fb || fbLoading) return;
@@ -1015,7 +1075,7 @@ async function initFirebase() {
   fbLoading = false;
 }
 async function onUser(u) {
-  stop?.(); stop = null; flush(); user = u; fbReady = true;
+  stop?.(); stop = null; stopVault?.(); stopVault = null; flush(); user = u; fbReady = true; key = null; gate = ''; vault = draft = null;
   const to = u ? u.uid : 'local';
   if (to !== scope) { scope = to; ls.set('scope', u ? to : null); await loadScope(); }
   if (u) { /* bring along notes written before signing in */
@@ -1024,22 +1084,120 @@ async function onUser(u) {
     if (mine.length) await tx('readwrite', s => s.delete(range('local'))).catch(failed);
   }
   if (cur) items.has(cur) ? fill() : close();
-  render(); if (u) { setSync('busy'); listen(); } else setSync('off');
+  render(); if (u) { setSync('busy'); await watchVault(); } else setSync('off');
   paintAccount();
 }
 const col = () => fb.f.collection(fb.db, 'apps', 'write', 'users', user.uid, 'items');
 const why = e => setSync(e.code === 'permission-denied' ? 'denied' : !navigator.onLine || e.code === 'unavailable' ? 'offline' : 'error');
+const vaultRef = () => fb.f.doc(fb.db, 'apps', 'write', 'users', user.uid, 'vault', 'key');
+const bytesOut = b => fb.f.Bytes.fromUint8Array(b);
+/* ---------- the lock: which key this account uses, and whether this device has it ---------- */
+async function watchVault() {
+  const me = user.uid, mine = await Lock.load(me, 'write'); if (user?.uid !== me) return;
+  if (mine) { key = mine; listen(); paintAccount(); } /* works offline; checked against the account below */
+  stopVault?.();
+  stopVault = fb.f.onSnapshot(vaultRef(), { includeMetadataChanges: true }, async snap => {
+    const d = snap.exists() ? snap.data() : null;
+    if (!d) { if (snap.metadata.fromCache) { if (!navigator.onLine) setSync('offline'); return; } vault = null; if (key || gate !== 'new') { key = null; setGate('new'); listen(); } return; }
+    vault = { kid: d.kid, key: d.key.toUint8Array() };
+    const k = key?.kid === d.kid ? key : await Lock.load(me, 'write', d.kid);
+    if (user?.uid !== me || vault?.kid !== d.kid) return;
+    if (k) unlocked(k); else if (gate !== 'locked') { key = null; stop?.(); stop = null; setGate('locked'); }
+  }, e => { stopVault = null; why(e); });
+}
+let swept = '';
+function unlocked(k) {
+  const last = ls.get('kid.' + user.uid), same = key === k && stop && !gate; key = k; gate = '';
+  if (last && last !== k.kid) for (const i of items.values()) if (!i.gone) { i.dirty = 1; put(i); } /* the account was started over: send up what this device has */
+  ls.set('kid.' + user.uid, k.kid); if (!same) { listen(); render(); } paintAccount();
+  if (swept !== k.kid) { swept = k.kid; sweep(); }
+}
+function setGate(g) { gate = g; setSync(g); render(); paintAccount(); const ask = () => { if (gate !== g) return; dlg.open || document.activeElement === ed || document.activeElement === title ? setTimeout(ask, 1500) : askGate(); }; setTimeout(ask, 400); }
+/* Locks anything still readable in the account: notes from before the lock, or from an old version on another device. */
+const readable = d => d.gone ? Object.keys(d).some(k => !['gone', 'lost', 'u', 's'].includes(k)) : !d.e;
+async function lockDoc(id) {
+  const { f } = fb, k = key, ref = f.doc(col(), id);
+  await f.runTransaction(fb.db, async t => {
+    const r = await t.get(ref), d = r.exists() && r.data(); if (!d || !readable(d)) return;
+    t.set(ref, await pack(k, id, d, d.u));
+  });
+}
+async function sweep() {
+  const me = user.uid, done = 'swept.' + me; if (ls.get(done) === key.kid) return;
+  try {
+    for (const d of (await fb.f.getDocsFromServer(col())).docs) { if (readable(d.data())) await lockDoc(d.id); if (user?.uid !== me || !key) return; }
+    ls.set(done, key.kid);
+  } catch (e) { swept = ''; console.warn('Write: some notes are not locked yet', e.code || e.name); setTimeout(() => { if (user?.uid === me && key && swept !== key.kid) { swept = key.kid; sweep(); } }, 6e4); }
+}
+/* What is stored for a note: a deleted one keeps nothing but the fact that it is gone. */
+async function pack(k, id, l, u) {
+  const s = fb.f.serverTimestamp(); if (l.gone) return { gone: true, u, s };
+  const o = {}; for (const w of WIRE) if (w !== 'u' && l[w] !== undefined) o[w] = l[w];
+  return { v: 1, kid: k.kid, e: bytesOut(await Lock.seal(k, 'write/' + id, o)), u, s };
+}
+/* Opens a stored note. null when this key cannot. Notes from before the lock are already readable. */
+async function unpack(id, d) {
+  if (!d.e) return d; if (!key || d.kid !== key.kid) return null;
+  try { return { ...await Lock.unseal(key, 'write/' + id, d.e.toUint8Array()), u: d.u }; } catch { return null; }
+}
+function askGate() { if (gate === 'new') setUp(); else if (gate === 'locked') enterCode(); }
+const saveCode = code => { const a = h('a', { href: URL.createObjectURL(new Blob([`vLin Labs recovery code\n\n${Lock.show(code)}\n\nAccount: ${user?.email || ''}\n\nThis code opens your private notes on a new device. Keep it somewhere safe and don't share it. vLin Labs can't see it or reset it.\n`], { type: 'text/plain' })), download: 'vLin Labs recovery code.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+const codeKids = code => [h('p', { className: 'code', textContent: Lock.show(code) }), h('button', { className: 'btn wide', textContent: 'Copy code', onclick: () => copy(Lock.show(code), 'Code copied') }), h('button', { className: 'btn wide', textContent: 'Save as a file', onclick: () => saveCode(code) })];
+const showCode = code => sheet('Recovery code', note_('You need this to open your notes on another device. Keep it somewhere safe and don’t share it.'), ...codeKids(code), note_('If you lose this code and all your devices, nobody can recover your notes.'));
+async function setUp(replacing) {
+  const me = user.uid, d = draft ||= await Lock.make(me, 'write'), error = h('p', { className: 'error', role: 'alert' });
+  if (user?.uid !== me) return;
+  const go = h('button', { className: 'btn primary wide', textContent: 'I’ve saved my code', async onclick() {
+    go.disabled = true; error.textContent = '';
+    try {
+      await Lock.keep(d.rec);
+      const won = await fb.f.runTransaction(fb.db, async t => {
+        const r = await t.get(vaultRef()); if (r.exists() && r.data().kid !== replacing && r.data().kid !== d.vault.kid) return false; /* another device got there first */
+        t.set(vaultRef(), { ...d.vault, key: bytesOut(d.vault.key), at: fb.f.serverTimestamp() }); return true;
+      });
+      draft = null; if (!won) await Lock.forget(me, 'write');
+      dlg.close(); if (won && replacing) await clearOld(d.rec.kid); if (won) toast('Your notes are now private to you');
+    } catch (e) { error.textContent = e?.code === 'permission-denied' ? 'Your account isn’t accepting this yet. Please try again later.' : 'That did not work. Check your connection and try again.'; go.disabled = false; }
+  } });
+  sheet('Save your recovery code', note_('Your notes will be locked so only you can read them. Not even vLin Labs can.'), ...codeKids(d.rec.code),
+    note_('You’ll need this code on a new device, in another browser, or if you sign out. We can’t reset it. If you lose it and all your devices, your notes are gone.'), error, go);
+}
+function enterCode() {
+  const error = h('p', { className: 'error', role: 'alert' }), input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, required: true, placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX' });
+  const submit = async e => {
+    e.preventDefault(); const me = user.uid, k = await Lock.open(me, 'write', vault, input.value);
+    if (user?.uid !== me) return; if (!k) { error.textContent = 'That code doesn’t match. Check it and try again.'; return; }
+    await Lock.keep(k); dlg.close(); unlocked(k); toast('Your notes are open on this device');
+  };
+  sheet('Enter your recovery code', note_('To find it, open Write on a device where your notes still show, then go to Me and tap Recovery code.'),
+    h('form', { className: 'card stack', onsubmit: submit }, h('label', { className: 'field' }, 'Recovery code', input), error, h('button', { className: 'btn primary wide', textContent: 'Open my notes' })),
+    h('div', { className: 'swaps' }, h('button', { className: 'link', textContent: 'I lost my code', onclick: lostCode })));
+}
+const lostCode = () => sheet('Lost your code?', note_('If Write still opens your notes on any device, your code is there: go to Me, then Recovery code.'), note_('If not, nobody can open those notes, including us. You can start over with a new code. That deletes the locked notes from your account.'),
+  h('button', { className: 'btn red wide', textContent: 'Delete them and start over', onclick: () => confirm_('Delete your locked notes?', 'They can’t be recovered.', 'Delete and start over', () => { draft = null; setUp(vault.kid); }) }), h('button', { className: 'btn wide', textContent: 'Go back', onclick: enterCode }));
+/* After starting over: clear away the notes only the lost code could open. */
+async function clearOld(kid) {
+  const { f } = fb;
+  for (const d of (await f.getDocsFromServer(col())).docs) { const x = d.data(); if (x.e && x.kid !== kid) await f.runTransaction(fb.db, async t => { const r = await t.get(d.ref), y = r.exists() && r.data(); if (y && y.e && y.kid !== kid) t.set(d.ref, { gone: true, lost: true, u: y.u + 1, s: f.serverTimestamp() }); }); }
+}
 function listen() {
-  const { f } = fb, me = user.uid; stop?.();
-  stop = f.onSnapshot(f.query(col(), f.where('s', '>', f.Timestamp.fromMillis(Math.max(0, cursor - 6e4)))), snap => {
-    if (scope !== me) return; let top = cursor, any = false;
-    for (const c of snap.docChanges()) {
-      const d = c.doc.data(); if (c.type === 'removed' || c.doc.metadata.hasPendingWrites || !d.s) continue;
-      top = Math.max(top, d.s.toMillis()); any = apply(c.doc.id, d) || any;
-    }
-    if (top > cursor && !snap.metadata.fromCache) { cursor = top; put({ id: '__cursor', at: top }); }
-    if (any) render(); if (!snap.metadata.fromCache) push();
+  const { f } = fb, me = user.uid; stop?.(); let on = true;
+  const off = f.onSnapshot(f.query(col(), f.where('s', '>', f.Timestamp.fromMillis(Math.max(0, cursor - 6e4)))), snap => {
+    chain = chain.then(async () => {
+      if (!on || scope !== me) return; let top = cursor, any = false, shut = false;
+      const got = await Promise.all(snap.docChanges().map(async c => { const d = c.doc.data(); return c.type === 'removed' || c.doc.metadata.hasPendingWrites || !d.s ? null : { id: c.doc.id, d, open: await unpack(c.doc.id, d) }; }));
+      if (!on || scope !== me) return;
+      for (const g of got) {
+        if (!g) continue; if (!g.open) { if (g.d.kid !== key?.kid) shut = true; else console.warn('Write: a note could not be opened'); continue; }
+        top = Math.max(top, g.d.s.toMillis()); const l = items.get(g.id); if (g.d.lost && l && !l.gone) { if (!l.dirty) { l.dirty = 1; put(l); } continue; } /* cleared because a code was lost, but this device still has it */
+        any = apply(g.id, g.open) || any;
+        if (key && !gate && readable(g.d)) lockDoc(g.id).catch(() => { swept = ''; ls.set('swept.' + me, null); });
+      }
+      if (top > cursor && !shut && !snap.metadata.fromCache) { cursor = top; put({ id: '__cursor2', at: top }); }
+      if (any) render(); if (!snap.metadata.fromCache) push();
+    }).catch(e => console.warn('Write:', e.name));
   }, e => { stop = null; why(e); });
+  stop = () => { on = false; off(); };
 }
 function apply(id, d) {
   if (cur === id) flush();
@@ -1054,19 +1212,21 @@ const schedulePush = () => { if (!user) return; if (sync === 'ok') setSync('busy
 async function push() {
   if (!user || !fb || pushing) return;
   if (!navigator.onLine) return setSync('offline');
-  if (!stop) listen();
-  pushing = true; const { f } = fb, me = user.uid; let more = true;
+  if (gate) return setSync(gate);
+  if (!stopVault) { watchVault(); return; }
+  if (!key) return; if (!stop) listen();
+  pushing = true; const { f } = fb, me = user.uid, k = key; let more = true;
   try {
     for (const l of [...items.values()].filter(i => i.dirty)) {
       if (l.id === cur && l.k === 'n' && !l.title && !l.body) continue;
-      const sent = l.u, base = l.base, wire = {}; for (const k of WIRE) if (l[k] !== undefined) wire[k] = l[k];
+      const sent = l.u, base = l.base, wire = {}; for (const w of WIRE) if (l[w] !== undefined) wire[w] = l[w];
       const ref = f.doc(col(), l.id); let other, u;
       await f.runTransaction(fb.db, async t => {
         const r = await t.get(ref), d = r.exists() ? r.data() : null; other = null; u = sent;
         if (d && d.u !== base && d.u !== sent) { other = d; u = Math.max(sent, d.u + 1); }
-        t.set(ref, { ...wire, u, s: f.serverTimestamp() });
+        t.set(ref, await pack(k, l.id, wire, u));
       });
-      if (scope !== me) return;
+      if (scope !== me) return; if (other) other = await unpack(l.id, other);
       const n = items.get(l.id);
       if (n) {
         n.base = u; if (n.u === sent) { n.u = u; n.dirty = 0; } else n.u = Math.max(n.u, u + 1);
@@ -1078,7 +1238,7 @@ async function push() {
         touch(c, { title: `${c.title || 'Untitled'} (other copy)`, pinned: false }); toast('Edited on two devices, so both versions were kept.'); render();
       }
     }
-    setSync('ok');
+    setSync(gate || 'ok');
   } catch (e) { more = false; if (user) why(e); }
   finally { pushing = false; if (user) { const left = [...items.values()].some(i => i.dirty && (i.title || i.body || i.k === 'f' || i.gone)); if (left) { clearTimeout(pushT); pushT = setTimeout(push, more ? 600 : 3e4); } } }
 }
@@ -1106,12 +1266,15 @@ function signInSheet(mode, email = '') {
   };
   sheet(name, pass && google, pass && h('p', { className: 'or', textContent: 'or' }),
     h('form', { className: 'card stack', onsubmit: submit }, h('label', { className: 'field' }, 'Email', mail), pass && h('label', { className: 'field' }, 'Password', pass), error, h('button', { className: 'btn primary wide', textContent: button })),
+    h('p', { className: 'sub', style: 'text-align:center;margin-top:14px' }, 'How we handle your information: ', h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', textContent: 'Privacy policy' })),
     h('div', { className: 'swaps' }, ...swaps.map(([m, t]) => h('button', { className: 'link', textContent: t, onclick: () => signInSheet(m, mail.value.trim()) }))));
 }
 async function signOut() {
   flush(); await push(); const left = [...items.values()].filter(i => i.dirty).length;
-  const go = async () => { const me = scope; stop?.(); stop = null; clearTimeout(pushT); try { await fb.u.signOut(fb.auth); } catch { return toast('Could not sign out. Try again.'); } await tx('readwrite', s => s.delete(range(me))).catch(() => {}); dlg.close(); toast('Signed out'); };
-  left ? confirm_('Some changes are not synced', 'Signing out now removes them from this device for good.', 'Sign out anyway', go) : go();
+  const go = async () => { const me = scope; stop?.(); stop = null; clearTimeout(pushT); try { await fb.u.signOut(fb.auth); } catch { return toast('Could not sign out. Try again.'); } await tx('readwrite', s => s.delete(range(me))).catch(() => {}); await Lock.forget(me, 'write'); dlg.close(); toast('Signed out'); };
+  const code = key?.code; if (!left && !code) return go();
+  sheet(left ? 'Some changes are not synced' : 'Sign out?', left ? note_('Signing out now removes them from this device for good.') : null, code ? note_('You’ll need your recovery code to open your notes here again.') : null,
+    code ? h('button', { className: 'btn wide', textContent: 'Show my recovery code', onclick: () => showCode(code) }) : null, h('button', { className: 'btn red wide', textContent: left ? 'Sign out anyway' : 'Sign out', onclick: go }));
 }
 
 /* ---------- start ---------- */
@@ -1120,7 +1283,7 @@ $('pin').onclick = () => { flush(); const n = note(); touch(n, { pinned: !n.pinn
 $('q').oninput = e => { query = e.target.value; render(); };
 $('folderMenu').onclick = () => { const f = items.get(folder); sheet(f.name, grp(it('edit', 'Rename', '', () => nameFolder(f)), it('trash', 'Delete folder', 'Its notes are kept', () => { dlg.close(); live('n').filter(n => n.folder === f.id).forEach(n => touch(n, { folder: '' })); wipe(f); folder = ''; render(); head(); }, 'red'))); };
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); push(); } });
-addEventListener('online', () => fb ? push() : initFirebase()); addEventListener('offline', () => { if (user) setSync('offline'); });
+addEventListener('online', () => !fb ? initFirebase() : user && !stopVault ? watchVault() : push()); addEventListener('offline', () => { if (user) setSync('offline'); });
 addEventListener('resize', grow);
 /* Fit the app to the area above the keyboard. iOS overlays the keyboard and pans the page instead of resizing it. */
 const vv = self.visualViewport, root = document.documentElement;
